@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>合装产量明细</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:8px 8px 62px;font:13px -apple-system,sans-serif;background:#f4f6f8;color:#222}
+.c{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px #0001}
+.r{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.r>*{flex:1;min-width:86px}
+input,select,button{padding:8px;border:1px solid #d0d5dd;border-radius:6px;font-size:13px;background:#fff;color:#222}
+button{background:#0f9d58;color:#fff;border:0;font-weight:600}
+button.s{background:#eef1f5;color:#333}
+button.w{background:#f59e0b;padding:3px 6px;font-size:11px;flex:none;width:auto}
+button.d{background:#e5484d;padding:3px 6px;font-size:11px;flex:none;width:auto}
+button:disabled{opacity:.5}
+.h{display:none!important}
+.m{color:#888;font-size:11px;margin-top:4px;line-height:1.4}
+.grp{border-bottom:1px solid #eee}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;cursor:pointer}
+.gh .l{display:flex;align-items:center;gap:4px;font-weight:600;font-size:14px}
+.ar{width:12px;color:#888;font-size:11px;display:inline-block}
+.q{color:#0f9d58;font-weight:700;font-size:15px}
+.days{color:#888;font-size:11px}
+.gb{background:#fafbfc;border-top:1px solid #f0f2f5;padding:4px 6px 6px 16px}
+.gi{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e6e9ed;font-size:12px;gap:4px}
+.gi:last-child{border-bottom:0}
+.info{color:#555;flex:1}
+.qt{font-weight:600;white-space:nowrap}
+.n{position:fixed;left:0;right:0;bottom:0;height:54px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
+.n button{flex:1;background:none;color:#666;border-radius:0;font-size:11px;border:0;padding:0}
+.n .on{color:#0f9d58;font-weight:700}
+.sum{color:#888;font-size:11px;margin:6px 0}
+.sum b{color:#0f9d58}
+.warn{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;font-size:11px;margin:6px 0;line-height:1.5}
+.rp{border-bottom:1px solid #eee;padding:7px 2px}
+.rp1,.rp2{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.rp1{font-weight:600;font-size:13px}.rp2{font-size:11px;color:#666;margin-top:2px}
+.rew{color:#0f9d58;font-weight:700}.fine{color:#d93025;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.gbtn{background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:#333;font-weight:600;font-size:12px;text-align:center}
+.gbtn .ico{font-size:24px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pwd-wrap{position:relative;display:flex}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;color:#888;font-size:15px;width:auto}
+.fw{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0b1d3a,#1a0b2e);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#fwC{position:absolute;inset:0;width:100%;height:100%}
+.curtain{position:relative;z-index:2;background:rgba(120,15,15,.88);border:2px solid #ffd700;border-radius:14px;padding:20px 26px;text-align:center;color:#ffd700;box-shadow:0 0 30px #ffd70055;max-width:86%}
+.curtain .t1{font-size:16px;margin-bottom:8px}
+.curtain .t2{font-size:24px;font-weight:800;margin:6px 0;color:#fff}
+.curtain .t3{font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="c">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:18px">合装产量明细</b>
+    <span id="st" class="m" style="margin:0">未验证</span>
+  </div>
+</div>
+
+<div id="vd" class="c">
+  <h3 style="margin:0 0 4px">明细查询</h3>
+  <div id="vbox">
+    <div class="m" style="margin-top:0">首次输入姓名+手机尾号4位自动绑定；后续沿用原尾号</div>
+    <div class="r"><input id="vname" placeholder="姓名"><input id="vpin" type="number" maxlength="4" placeholder="手机尾号4位"></div>
+    <div class="r"><button onclick="vf('d')">验证进入</button></div>
+    <div id="vmsg" class="m"></div>
+  </div>
+  <div id="dbox" class="h">
+    <div class="topbar"><span id="who" class="m" style="margin:0"></span><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="sw()">切换身份</button></div>
+    <div class="r">
+      <select id="dmode" onchange="onDm()">
+        <option value="2">📅 本周期(26-25)</option>
+        <option value="1">今天</option>
+        <option value="3">上周期</option>
+        <option value="0">全部日期</option>
+        <option value="4">自定义起止</option>
+      </select>
+      <input id="kw" placeholder="🔍 搜工人/搭档/机台/型号" oninput="ld()">
+    </div>
+    <div class="r h" id="dcust"><input type="date" id="ds" onchange="ld()"><input type="date" id="de" onchange="ld()"></div>
+    <div class="topbar" style="margin-top:6px">
+      <div class="sum" id="sum" style="margin:0"></div>
+      <div style="display:flex;gap:4px;flex:none">
+        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" onclick="togAllD(1)">展开</button>
+        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" onclick="togAllD(0)">收起</button>
+        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" id="dmBtn" onclick="toggleDM()">按个人</button>
+      </div>
+    </div>
+    <div id="tb"></div><div id="dt" class="m" style="text-align:center">暂无数据</div>
+  </div>
+</div>
+
+<div id="vr" class="c h">
+  <h3 style="margin:0 0 4px">产量排名（按个人累计）</h3>
+  <div id="vbox2">
+    <div class="m" style="margin-top:0">输入姓名+手机尾号4位。未到25号可查自己本周期总产量；25号凌晨或管理员提前公开后看全员排名。</div>
+    <div class="r"><input id="vname2" placeholder="姓名"><input id="vpin2" type="number" maxlength="4" placeholder="手机尾号4位"></div>
+    <div class="r"><button onclick="vf('r')">验证进入</button></div>
+    <div id="vmsg2" class="m"></div>
+  </div>
+  <div id="rbox" class="h">
+    <div class="r">
+      <button class="s" onclick="sr(2)">本周期(26-25)</button>
+      <button class="s" onclick="sr(3)">上周期</button>
+      <button class="s h" id="rbtnAll" onclick="sr(0)">全部历史(管理员)</button>
+    </div>
+    <div id="rlock" class="warn h"></div>
+    <div id="rsum" class="sum"></div><div id="rl"></div><div id="rt" class="m" style="text-align:center">暂无数据</div>
+  </div>
+</div>
+<div id="vs" class="c h">
+  <h3 style="margin:0 0 4px">员工填报产量</h3>
+  <div class="r"><input type="date" id="sdate"></div>
+  <div class="r">
+    <input id="sw" placeholder="工人(必填)">
+    <input id="sp" placeholder="搭档(可空)">
+    <input id="sm" type="number" min="1" placeholder="几号机(填数字)">
+    <input id="smo" placeholder="产品/型号(必填)">
+    <input id="sq" type="number" placeholder="产量台数(必填)">
+  </div>
+  <div class="r"><button id="ssbtn" onclick="ss()">提交产量</button></div>
+  <div id="smg" class="m">同一天同一组搭档同机台同型号只能填一次；搭档已填会自动拦住</div>
+</div>
+
+<div id="vp" class="c h">
+  <h3 style="margin:0 0 4px">奖惩记录（所有人可直接看）</h3>
+  <div class="r">
+    <button class="s" onclick="sp(1)">今天</button>
+    <button class="s" onclick="sp(2)">本周期(26-25)</button>
+    <button class="s" onclick="sp(3)">上周期</button>
+    <button class="s" onclick="sp(0)">全部日期</button>
+  </div>
+  <div class="r"><input id="pkw" placeholder="🔍 搜姓名/原因" oninput="lp()"></div>
+  <div id="psum" class="sum"></div><div id="plist"></div><div id="pt" class="m" style="text-align:center">暂无奖惩记录</div>
+</div>
+
+<div id="va" class="c h">
+  <div id="lb">
+    <h3 style="margin:0 0 8px">管理员登录</h3>
+    <div class="m" style="margin:0 0 2px">用户名/邮箱</div>
+    <input id="em" type="email" value="1442545614@qq.com" style="margin-bottom:8px">
+    <div class="m" style="margin:0 0 2px">密码</div>
+    <div class="pwd-wrap"><input id="pw" type="password" placeholder="请输入管理员密码" style="padding-right:36px"><button class="eye" type="button" onclick="togPw()">👁</button></div>
+    <div class="r"><button onclick="lg()" style="padding:10px">登录</button></div>
+    <div id="lm" class="m"></div>
+  </div>
+  <div id="eb" class="h">
+    <div id="m-home">
+      <div class="topbar"><b style="font-size:15px">管理首页</b><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="lo()">退出登录</button></div>
+      <div class="grid">
+        <div class="gbtn" onclick="showM('prod')"><span class="ico">📝</span><span>产量录入</span></div>
+        <div class="gbtn" onclick="showM('rp')"><span class="ico">⚖️</span><span>奖惩录入</span></div>
+        <div class="gbtn" onclick="showM('pin')"><span class="ico">👤</span><span>尾号管理</span></div>
+        <div class="gbtn" onclick="togglePub()"><span class="ico" id="pubIco">🔓</span><span id="pubTxt">提前公开排名</span></div>
+        <div class="gbtn" onclick="showM('exp')"><span class="ico">📤</span><span>数据导出</span></div>
+        <div class="gbtn" onclick="go('d')"><span class="ico">📋</span><span>全部明细</span></div>
+      </div>
+    </div>
+    <div id="m-prod" class="h">
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b id="ft" style="font-size:14px">管理员录入/修改产量</b></div>
+      <div class="r"><input type="date" id="fd"><input id="fw" placeholder="工人(必填)"><input id="fp" placeholder="搭档(可空)"><input id="fm" type="number" min="1" placeholder="几号机(填数字)"><input id="fmo" placeholder="产品/型号(必填)"><input id="fq" type="number" placeholder="产量(必填)"></div>
+      <div class="r"><button id="asbtn" onclick="as()">提交录入</button><button class="s h" id="cb" onclick="resetA()">取消修改</button></div>
+      <div id="am" class="m"></div>
+    </div>
+    <div id="m-rp" class="h">
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">奖惩录入（仅管理员）</b></div>
+      <div class="r"><input type="date" id="rdate"><input id="rworker" placeholder="姓名(必填)"><input id="rpartner" placeholder="搭档(可空)"><input id="rmachine" type="number" min="1" placeholder="几号机(填数字)"></div>
+      <div class="r"><select id="rtype"><option value="奖励">奖励</option><option value="罚款">罚款</option></select><input id="ramount" type="number" min="1" placeholder="金额(元)(必填)"><input id="rreason" placeholder="原因(必填)"></div>
+      <div class="r"><button id="rpsbtn" onclick="saveRp()">提交奖惩</button><button class="s h" id="rpcb" onclick="resetRp()">取消修改</button></div>
+      <div id="rpm" class="m"></div>
+    </div>
+    <div id="m-pin" class="h">
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">员工尾号管理</b></div>
+      <div class="r"><input id="mpname" placeholder="姓名"><input id="mppin" type="number" maxlength="4" placeholder="新4位尾号"><button class="s" onclick="setPin()">绑定/重置</button><button class="s" onclick="loadPins()">刷新</button></div>
+      <div id="pinlist" class="m"></div>
+    </div>
+    <div id="m-exp" class="h">
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">数据导出（仅管理员）</b></div>
+      <div class="r"><input type="date" id="exs"><input type="date" id="exe"></div>
+      <div class="r"><button class="s" onclick="adminExport()">导出CSV文件</button><button class="s" onclick="adminCopy()">复制汇总</button></div>
+      <div class="m">默认当前周期(26-25)，含产量与奖惩</div>
+    </div>
+  </div>
+</div>
+
+<div id="fwOverlay" class="fw h">
+  <canvas id="fwC"></canvas>
+  <div class="curtain">
+    <div class="t1">🎉 恭 喜 本 周 期 第 一 名 🎉</div>
+    <div class="t2" id="fwName"></div>
+    <div class="t3" id="fwQty"></div>
+  </div>
+</div>
+
+<div class="n">
+  <button id="nd" onclick="go('d')">📋 明细</button>
+  <button id="nr" onclick="go('r')">🏆 排名</button>
+  <button id="ns" onclick="go('s')">✍️ 填报</button>
+  <button id="np" onclick="go('p')">💰 奖惩</button>
+  <button id="na" onclick="go('a')">⚙️ 管理员</button>
+</div>
+<script>
+var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7ufRRXKDVG_A_dsoXx2v4',AD='1442545614@qq.com';
+var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
+var eid=null,drows=[],busyS=false,busyA=false,dMode=2,dP=false,dSelf=false,dTip='';
+var gD=[],openD={};var rMode=2,rCache=[],openR={},rTip='',rLock=false;var pMode=2,rpCache=[],rpid=null;
+var curPk='',curPub=false,fwLock=false;
+function $(i){return document.getElementById(i)}
+function f2(n){return String(n).padStart(2,'0')}
+function td(){var d=new Date();return d.getFullYear()+'-'+f2(d.getMonth()+1)+'-'+f2(d.getDate())}
+function getP(off){
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),day=n.getDate(),sm=m,sy=y;
+  if(day<26){sm--;if(sm<0){sm=11;sy--;}}
+  var s=new Date(sy,sm+off,26),e=new Date(s.getFullYear(),s.getMonth()+1,25);
+  function f(x){return x.getFullYear()+'-'+f2(x.getMonth()+1)+'-'+f2(x.getDate())}
+  return {s:f(s),e:f(e),pk:f(s)};
+}
+function es(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function normM(m){m=String(m||'').trim();if(!m)return null;var n=m.match(/\d+/);return n?parseInt(n[0],10)+'号机':m}
+function fmtM(m){m=String(m||'').trim();if(!m)return '-';var n=m.match(/\d+/);return n?parseInt(n[0],10)+'号机':m}
+function numM(m){m=String(m||'').trim();var n=m.match(/\d+/);return n?n[0]:''}
+function gn(w,p){w=String(w||'').trim();p=String(p||'').trim();return p?[w,p].filter(Boolean).sort().join(' / '):(w||'-')}
+function inS(r,n){return !!n&&(String(r.worker||'').trim()===n||String(r.partner||'').trim()===n)}
+async function api(p,m,b,a){
+  var h={'apikey':K,'Content-Type':'application/json'};if(a)h.Authorization='Bearer '+a;
+  var r=await fetch(U+p,{method:m||'GET',headers:h,body:b});var t=await r.text(),d=null;
+  try{d=t?JSON.parse(t):null}catch(e){d=t}
+  if(!r.ok){
+    var msg=(d&&(d.message||d.msg||d.error_description||d.error))||('错误'+r.status);
+    if(a&&tk&&/JWT|expired|invalid/i.test(msg)){tk='';localStorage.removeItem('atk');ui();msg='登录已过期，请重新管理员登录';}
+    throw new Error(msg);
+  }
+  return d;
+}
+async function findDup(wd,w,p,mc,mo,sid){
+  var ex=(await api('/rest/v1/production?select=id,worker,partner,machine,product_model,quantity&work_date=eq.'+encodeURIComponent(wd),'GET',null,null))||[];
+  var g=gn(w,p),mcf=fmtM(mc),mof=(mo||'').trim().toLowerCase();
+  return ex.filter(function(r){return !(sid&&r.id===sid)&&gn(r.worker,r.partner)===g&&fmtM(r.machine)===mcf&&String(r.product_model||'').trim().toLowerCase()===mof});
+}
+function mkG(rows,isPerson){
+  var map={},ord=[];
+  rows.forEach(function(r){
+    var ks=isPerson?[String(r.worker||'').trim(),String(r.partner||'').trim()].filter(Boolean):[gn(r.worker,r.partner)];
+    ks=ks.filter(function(x,i){return x&&ks.indexOf(x)===i});
+    ks.forEach(function(k){
+      if(!map[k]){map[k]={name:k,qty:0,ds:{},items:[]};ord.push(k)}
+      map[k].qty+=Number(r.quantity||0);map[k].ds[r.work_date||'']=1;map[k].items.push(r);
+    });
+  });
+  return ord.map(function(k){
+    var g=map[k];g.days=Object.keys(g.ds).filter(Boolean).length;
+    g.items.sort(function(a,b){var x=a.work_date||'',y=b.work_date||'';return x!==y?(x<y?-1:1):((a.id||0)-(b.id||0))});
+    return g;
+  }).sort(function(a,b){return b.qty-a.qty||(a.name<b.name?-1:1)});
+}
+async function loadPub(){
+  curPk=getP(0).pk;
+  try{
+    var r=await api('/rest/v1/period_pub?select=is_pub&pkey=eq.'+encodeURIComponent(curPk),'GET',null,null);
+    curPub=!!(r&&r.length&&r[0].is_pub);
+  }catch(e){curPub=false}
+  var auto=td()>=getP(0).e;
+  var on=auto||curPub;
+  if($('pubIco'))$('pubIco').textContent=on?'✅':'🔓';
+  if($('pubTxt'))$('pubTxt').textContent=on?'排名已公开':'提前公开排名';
+  return on;
+}
+async function togglePub(){
+  if(!tk){alert('请先管理员登录');return}
+  var pk=getP(0).pk;
+  var nowOn=await loadPub();
+  if(nowOn&&td()<getP(0).e){
+    if(!confirm('当前排名已公开，确定要恢复隐藏吗？'))return;
+    try{await api('/rest/v1/period_pub?pkey=eq.'+encodeURIComponent(pk),'PATCH',JSON.stringify({is_pub:false}),tk)}catch(e){}
+    curPub=false;alert('已恢复隐藏');loadPub();return;
+  }
+  if(td()>=getP(0).e){alert('已到25号，排名已自动公开');return}
+  if(!confirm('确定提前公开本周期排名？公开后所有员工都能看到全员排名。'))return;
+  try{
+    var rows=await api('/rest/v1/period_pub?select=pkey&pkey=eq.'+encodeURIComponent(pk),'GET',null,tk);
+    if(rows&&rows.length)await api('/rest/v1/period_pub?pkey=eq.'+encodeURIComponent(pk),'PATCH',JSON.stringify({is_pub:true}),tk);
+    else await api('/rest/v1/period_pub','POST',JSON.stringify({pkey:pk,is_pub:true}),tk);
+    curPub=true;alert('已提前公开');loadPub();
+  }catch(e){alert('操作失败:'+e.message)}
+}
+function go(v){
+  ['d','r','s','p','a'].forEach(function(x){if($('v'+x))$('v'+x).classList.toggle('h',x!==v);if($('n'+x))$('n'+x).classList.toggle('on',x===v)});
+  if(v==='d'){syncV();if(tk||staff)ld()}
+  if(v==='r'){syncV();if(tk||staff)rk()}
+  if(v==='p'){lp()}
+  if(v==='a'){ui()}
+  if(v==='s'&&$('sdate')&&!$('sdate').value)$('sdate').value=td();
+}
+function ui(){
+  if($('st'))$('st').textContent=tk?'管理员已登录':(staff?'员工：'+staff:'未验证');
+  if($('lb'))$('lb').classList.toggle('h',!!tk);
+  if($('eb'))$('eb').classList.toggle('h',!tk);
+  if(tk){showM('home');loadPub()}
+}
+function showM(sub){
+  ['home','prod','rp','pin','exp'].forEach(function(x){if($('m-'+x))$('m-'+x).classList.toggle('h',x!==sub)});
+  if(sub==='pin')loadPins();
+  if(sub==='home')loadPub();
+}
+function syncV(){
+  var ok=!!tk||!!staff;
+  if($('vbox'))$('vbox').classList.toggle('h',ok);if($('dbox'))$('dbox').classList.toggle('h',!ok);
+  if($('vbox2'))$('vbox2').classList.toggle('h',ok);if($('rbox'))$('rbox').classList.toggle('h',!ok);
+  if($('who'))$('who').textContent=tk?'管理员(看全员)':('当前员工：'+staff);
+  if($('rbtnAll'))$('rbtnAll').classList.toggle('h',!tk);
+  if($('dmBtn'))$('dmBtn').classList.toggle('h',!tk);
+}
+async function vf(mode){
+  var isR=mode==='r',n=(isR?$('vname2'):$('vname')).value.trim(),p=(isR?$('vpin2'):$('vpin')).value.trim(),msg=isR?$('vmsg2'):$('vmsg');
+  if(!n||!/^\d{4}$/.test(p)){msg.style.color='#d93025';msg.textContent='请输入姓名和4位数字手机尾号';return}
+  msg.style.color='#888';msg.textContent='验证中...';
+  try{
+    var rows=await api('/rest/v1/staff_pins?select=*&name=eq.'+encodeURIComponent(n),'GET',null,null);
+    if(!rows||!rows.length)await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),null);
+    else if(String(rows[0].pin)!==String(p)){msg.style.color='#d93025';msg.textContent='手机尾号不正确，如忘记联系管理员重置';return}
+    staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='验证成功';
+    ui();syncV();if(isR)rk(true);else ld();
+  }catch(e){msg.style.color='#d93025';msg.textContent='失败：'+e.message}
+}
+function sw(){if(tk){alert('请先到管理员页退出');return}staff='';localStorage.removeItem('sname');ui();syncV()}
+function onDm(){var v=$('dmode').value;dMode=Number(v);$('dcust').classList.toggle('h',v!=='4');if(v==='4'){if(!$('ds').value)$('ds').value=td();if(!$('de').value)$('de').value=td()}ld()}
+function toggleDM(){if(!tk)return;dP=!dP;openD={};$('dmBtn').textContent=dP?'按班组':'按个人';ld()}
+function togD(i){var g=gD[i];if(!g)return;openD[g.name]=!openD[g.name];renD()}
+function togAllD(o){openD={};if(o)gD.forEach(function(g){openD[g.name]=1});renD()}
+function renD(){
+  var tot=0;gD.forEach(function(g){tot+=g.qty});
+  var lab=dSelf?'个人总产量':(dP?'个人累计(双计)':'全厂总计');
+  if($('sum'))$('sum').innerHTML=gD.length?(es(dTip)+' · '+lab+' <b>'+tot+'台</b>'+(dSelf?'':' · '+gD.length+'组')):'';
+  var html='';
+  gD.forEach(function(g,idx){
+    var op=!!openD[g.name];
+    html+='<div class="grp"><div class="gh" onclick="togD('+idx+')"><div class="l"><span class="ar">'+(op?'▼':'▶')+'</span><span>'+(idx+1)+'. '+es(g.name)+'</span></div><div><span class="q">'+g.qty+'台</span> <span class="days">'+g.days+'天</span></div></div>';
+    if(op){
+      html+='<div class="gb">';
+      g.items.forEach(function(r){
+        var act=tk?'<button class="w" onclick="event.stopPropagation();ed('+r.id+')">改</button> <button class="d" onclick="event.stopPropagation();dl('+r.id+')">删</button>':'';
+        html+='<div class="gi"><span class="info">'+es(r.work_date)+' · '+es(fmtM(r.machine))+' · '+es(r.product_model)+(dP?' · '+es(r.worker)+(r.partner?'/'+es(r.partner):''):'')+'</span><span class="qt">'+r.quantity+'台</span>'+act+'</div>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  });
+  if($('tb'))$('tb').innerHTML=html;
+  if($('dt')){$('dt').style.display=gD.length?'none':'block';$('dt').textContent='暂无数据'}
+}
+async function ld(){
+  if(!tk&&!staff)return;
+  try{
+    var p='/rest/v1/production?select=*&order=quantity.desc',tip='',p0=getP(0),pp=getP(-1);
+    if(dMode===1){p+='&work_date=eq.'+td();tip=td()}
+    else if(dMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
+    else if(dMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
+    else if(dMode===4){var s=$('ds').value,e=$('de').value;if(s&&e){p+='&work_date=gte.'+s+'&work_date=lte.'+e;tip=s+'～'+e}else if(s){p+='&work_date=gte.'+s;tip='从 '+s}else if(e){p+='&work_date=lte.'+e;tip='截至 '+e}else tip='全部日期'}
+    else tip='全部日期';
+    var data=(await api(p,'GET',null,tk||null))||[],kw=$('kw').value.trim().toLowerCase();
+    var rows=data.filter(function(r){
+      if(kw&&![r.worker,r.partner,fmtM(r.machine),r.product_model].some(function(x){return(x||'').toLowerCase().indexOf(kw)>=0}))return false;
+      if(!tk&&!inS(r,staff))return false;
+      return true;
+    });
+    drows=rows;dTip=tip;dSelf=!tk;gD=mkG(rows,dSelf?false:dP);renD();
+  }catch(e){if($('dt')){$('dt').style.display='block';$('dt').textContent='读取失败:'+e.message}}
+}
+function sr(t){rMode=t;rk(true)}
+function togR(i){var g=rCache[i];if(!g)return;openR[g.name]=!openR[g.name];renR()}
+function renR(){
+  var tot=0;rCache.forEach(function(g){tot+=g.qty});
+  if($('rsum'))$('rsum').innerHTML=rCache.length?(es(rTip)+' · 共'+rCache.length+'人 · 总计 <b>'+tot+'台</b>'):'';
+  var html='';
+  rCache.forEach(function(g,idx){
+    var op=!!openR[g.name];
+    html+='<div class="grp"><div class="gh" onclick="togR('+idx+')"><div class="l"><span class="ar">'+(op?'▼':'▶')+'</span><span>'+(idx+1)+'. '+es(g.name)+'</span></div><div><span class="q">'+g.qty+'台</span> <span class="days">'+g.days+'天</span></div></div>';
+    if(op){
+      html+='<div class="gb">';
+      g.items.forEach(function(r){
+        html+='<div class="gi"><span class="info">'+es(r.work_date)+' · '+es(r.worker)+(r.partner?' / '+es(r.partner):'')+' · '+es(fmtM(r.machine))+' · '+es(r.product_model)+'</span><span class="qt">'+r.quantity+'台</span></div>';
+      });
+      html+='</div>';
+    }
+    html+='</div>';
+  });
+  if($('rl'))$('rl').innerHTML=html;
+  if($('rt')){$('rt').style.display=rCache.length?'none':'block';$('rt').textContent=rLock?'本人本周期暂无产量':'暂无数据'}
+}
+async function rk(tryFW){
+  if(!tk&&!staff)return;
+  try{
+    var p0=getP(0),pp=getP(-1),p='/rest/v1/production?select=*&order=quantity.desc',tip='';
+    if(rMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
+    else if(rMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
+    else tip='全部历史';
+    var a=(await api(p,'GET',null,tk||null))||[];
+    var auto=td()>=p0.e;
+    if(!tk&&rMode===2&&!(auto||curPub||(await loadPub()))){
+      var my=a.filter(function(r){return inS(r,staff)}),mt=0,ds={};
+      my.forEach(function(r){mt+=Number(r.quantity||0);ds[r.work_date||'']=1});
+      if($('rlock')){$('rlock').classList.remove('h');$('rlock').innerHTML='本周期排名待确认/未公开（25号凌晨或管理员提前公开后可见）<br>您本周期个人总产量：<b>'+mt+'台</b>'}
+      rTip=tip;rLock=true;rCache=[{name:staff,qty:mt,days:Object.keys(ds).filter(Boolean).length,items:my}];renR();return;
+    }
+    if(!tk&&rMode===2&&(auto||curPub)){if($('rlock'))$('rlock').classList.add('h')}
+    else if($('rlock'))$('rlock').classList.add('h');
+    rTip=tip;rLock=false;rCache=mkG(a,true);renR();
+    if(tryFW&&rMode===2&&rCache.length&&(tk||auto||curPub)&&!fwLock){
+      var topQty=rCache[0].qty,names=rCache.filter(function(x){return x.qty===topQty}).map(function(x){return x.name});
+      playFW(names.join('、'),topQty);
+    }
+  }catch(e){if($('rt')){$('rt').style.display='block';$('rt').textContent='读取失败:'+e.message}}
+}
+function playFW(name,qty){
+  if(fwLock)return;fwLock=true;
+  $('fwName').textContent=name;$('fwQty').textContent='共 '+qty+' 台';
+  var ov=$('fwOverlay');ov.classList.remove('h');
+  var c=$('fwC'),ctx=c.getContext('2d');
+  c.width=innerWidth;c.height=innerHeight;
+  var ps=[],end=Date.now()+2400;
+  function add(){
+    var x=Math.random()*c.width,y=Math.random()*c.height*0.6;
+    var hue=[45,0,60,35][Math.floor(Math.random()*4)];
+    for(var i=0;i<28;i++){
+      var a=Math.PI*2*i/28,sp=1+Math.random()*3.5;
+      ps.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,c:'hsl('+hue+',100%,'+(55+Math.random()*25)+'%)'});
+    }
+  }
+  var t1=setInterval(add,260);add();
+  function loop(){
+    ctx.fillStyle='rgba(11,29,58,0.25)';ctx.fillRect(0,0,c.width,c.height);
+    ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.a-=0.018;ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.28);ctx.fill()});
+    ps=ps.filter(function(p){return p.a>0});
+    if(Date.now()<end)requestAnimationFrame(loop);
+  }
+  loop();
+  setTimeout(function(){clearInterval(t1);ov.classList.add('h');ctx.clearRect(0,0,c.width,c.height);fwLock=false},2600);
+}
+function sp(t){pMode=t;lp()}
+async function lp(){
+  try{
+    var p0=getP(0),pp=getP(-1),p='/rest/v1/rp_records?select=*&order=work_date.desc,id.desc',tip='';
+    if(pMode===1){p+='&work_date=eq.'+td();tip=td()}
+    else if(pMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
+    else if(pMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
+    else tip='全部日期';
+    var rows=(await api(p,'GET',null,tk||null))||[];
+    var kw=($('pkw')?$('pkw').value.trim().toLowerCase():'');
+    if(kw)rows=rows.filter(function(r){return(r.worker||'').toLowerCase().indexOf(kw)>=0||(r.reason||'').toLowerCase().indexOf(kw)>=0});
+    rpCache=rows;var rew=0,fine=0;
+    rows.forEach(function(r){var a=Number(r.amount||0);if(r.rp_type==='奖励')rew+=a;else fine+=a});
+    var net=rew-fine;
+    if($('psum'))$('psum').innerHTML=rows.length?(es(tip)+' · 共'+rows.length+'条 · 奖励 <b class="rew">'+rew+'元</b> · 罚款 <b class="fine">'+fine+'元</b> · 净额 <b class="'+(net>=0?'rew':'fine')+'">'+(net>=0?'+':'')+net+'元</b>'):'';
+    var html='';
+    rows.forEach(function(r,i){
+      var rw=r.rp_type==='奖励',cls=rw?'rew':'fine',sg=rw?'+':'-';
+      var act=tk?'<button class="w" onclick="edRp('+r.id+')">改</button> <button class="d" onclick="delRp('+r.id+')">删</button>':'';
+      html+='<div class="rp"><div class="rp1"><span>'+(i+1)+'. '+es(r.work_date)+' · '+es(r.worker)+(r.partner?' / '+es(r.partner):'')+' · '+es(fmtM(r.machine))+'</span><span class="'+cls+'">'+r.rp_type+' '+sg+r.amount+'元</span></div><div class="rp2"><span>原因：'+es(r.reason)+'</span>'+act+'</div></div>';
+    });
+    if($('plist'))$('plist').innerHTML=html;
+    if($('pt')){$('pt').style.display=rows.length?'none':'block';$('pt').textContent='暂无奖惩记录'}
+  }catch(e){if($('pt')){$('pt').style.display='block';$('pt').textContent='读取失败:'+e.message}}
+}
+async function ss(){
+  if(busyS)return;
+  var wd=$('sdate').value||td(),m=$('smg'),w=$('sw').value.trim(),p=$('sp').value.trim()||null,mc=normM($('sm').value),mo=$('smo').value.trim(),q=Number($('sq').value);
+  if(!w||!mo||!q){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
+  busyS=true;$('ssbtn').disabled=true;m.style.color='#888';m.textContent='检查重复中...';
+  try{
+    var hit=await findDup(wd,w,p,mc,mo,null);
+    if(hit.length){var sum=0;hit.forEach(function(r){sum+=Number(r.quantity||0)});m.style.color='#d93025';m.textContent='不能重复填：'+wd+' 【'+gn(w,p)+'】'+(mc?' '+fmtM(mc):'')+' '+mo+' 已录入'+sum+'台，如需修改请联系管理员';busyS=false;$('ssbtn').disabled=false;return}
+    m.style.color='#888';m.textContent='提交中...';
+    await api('/rest/v1/production','POST',JSON.stringify({work_date:wd,worker:w,partner:p,machine:mc,product_model:mo,quantity:q}),null);
+    m.style.color='#0f9d58';m.textContent='提交成功！已记入 '+wd;['sw','sp','sm','smo','sq'].forEach(function(i){$(i).value=''});
+  }catch(e){m.style.color='#d93025';m.textContent='提交失败:'+e.message}
+  busyS=false;$('ssbtn').disabled=false;
+}
+function ed(id){var r=null;for(var i=0;i<drows.length;i++)if(drows[i].id===id)r=drows[i];if(!r)return;eid=id;go('a');showM('prod');$('ft').textContent='修改产量';$('fd').value=r.work_date||td();$('fw').value=r.worker||'';$('fp').value=r.partner||'';$('fm').value=numM(r.machine);$('fmo').value=r.product_model||'';$('fq').value=r.quantity||'';$('asbtn').textContent='保存修改';$('cb').classList.remove('h')}
+function resetA(){eid=null;$('ft').textContent='管理员录入/修改产量';$('asbtn').textContent='提交录入';$('cb').classList.add('h');['fw','fp','fm','fmo','fq'].forEach(function(i){$(i).value=''});$('fd').value=td();$('am').textContent=''}
+function edRp(id){var r=null;for(var i=0;i<rpCache.length;i++)if(rpCache[i].id===id)r=rpCache[i];if(!r)return;rpid=id;go('a');showM('rp');$('rdate').value=r.work_date||td();$('rworker').value=r.worker||'';$('rpartner').value=r.partner||'';$('rmachine').value=numM(r.machine);$('rtype').value=r.rp_type||'奖励';$('ramount').value=r.amount||'';$('rreason').value=r.reason||'';$('rpsbtn').textContent='保存奖惩修改';$('rpcb').classList.remove('h');$('rpm').textContent=''}
+function resetRp(){rpid=null;$('rpsbtn').textContent='提交奖惩';$('rpcb').classList.add('h');$('rdate').value=td();['rworker','rpartner','rmachine','ramount','rreason'].forEach(function(i){$(i).value=''});$('rtype').value='奖励';$('rpm').textContent=''}
+async function saveRp(){
+  if(!tk){alert('请先管理员登录');return}
+  var wd=$('rdate').value||td(),w=$('rworker').value.trim(),p=$('rpartner').value.trim()||null,mc=normM($('rmachine').value),ty=$('rtype').value,am=Number($('ramount').value),rs=$('rreason').value.trim();
+  if(!w||!am||!rs){$('rpm').style.color='#d93025';$('rpm').textContent='姓名、金额、原因必填';return}
+  $('rpm').style.color='#888';$('rpm').textContent='提交中...';
+  try{
+    var b=JSON.stringify({work_date:wd,worker:w,partner:p,machine:mc,rp_type:ty,amount:am,reason:rs});
+    if(rpid)await api('/rest/v1/rp_records?id=eq.'+rpid,'PATCH',b,tk);else await api('/rest/v1/rp_records','POST',b,tk);
+    $('rpm').style.color='#0f9d58';$('rpm').textContent='保存成功';resetRp();lp();
+  }catch(e){$('rpm').style.color='#d93025';$('rpm').textContent='失败:'+e.message}
+}
+async function delRp(id){if(!confirm('确定删除这条奖惩记录？'))return;try{await api('/rest/v1/rp_records?id=eq.'+id,'DELETE',null,tk);lp()}catch(e){alert('删除失败:'+e.message)}}
+function togPw(){var p=$('pw');p.type=p.type==='password'?'text':'password'}
+async function lg(){
+  var e=$('em').value.trim(),p=$('pw').value,m=$('lm');
+  if(e!==AD){m.style.color='#d93025';m.textContent='只能用管理员邮箱登录';return}
+  m.style.color='#888';m.textContent='登录中...';
+  try{
+    var r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
+    var d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'密码错误');
+    tk=d.access_token;localStorage.setItem('atk',tk);m.style.color='#0f9d58';m.textContent='';
+    ui();resetA();resetRp();syncV();ld();loadPub();
+  }catch(e){m.style.color='#d93025';m.textContent='登录失败:'+e.message}
+}
+function lo(){tk='';localStorage.removeItem('atk');ui();resetA();resetRp();syncV()}
+async function as(){
+  if(busyA)return;
+  var m=$('am'),w=$('fw').value.trim(),mo=$('fmo').value.trim(),q=Number($('fq').value);
+  if(!w||!mo||!q){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
+  var wd=$('fd').value||td(),p=$('fp').value.trim()||null,mc=normM($('fm').value);
+  busyA=true;$('asbtn').disabled=true;m.style.color='#888';m.textContent='检查中...';
+  try{
+    if(!eid){var hit=await findDup(wd,w,p,mc,mo,null);if(hit.length){var sum=0;hit.forEach(function(r){sum+=Number(r.quantity||0)});if(!confirm('提示：'+wd+'【'+gn(w,p)+'】'+(mc?' '+fmtM(mc):'')+' '+mo+' 已存在'+sum+'台。\n确定还要新增一条吗？')){m.style.color='#b45309';m.textContent='已取消新增';busyA=false;$('asbtn').disabled=false;return}}}
+    m.style.color='#888';m.textContent='提交中...';
+    var b=JSON.stringify({work_date:wd,worker:w,partner:p,machine:mc,product_model:mo,quantity:q});
+    if(eid){await api('/rest/v1/production?id=eq.'+eid,'PATCH',b,tk);m.style.color='#0f9d58';m.textContent='修改成功';resetA();ld()}
+    else{await api('/rest/v1/production','POST',b,tk);m.style.color='#0f9d58';m.textContent='提交成功';['fw','fp','fm','fmo','fq'].forEach(function(i){$(i).value=''});ld()}
+  }catch(e){m.style.color='#d93025';m.textContent='提交失败:'+e.message}
+  busyA=false;$('asbtn').disabled=false;
+}
+async function dl(id){if(!confirm('确定删除？'))return;try{await api('/rest/v1/production?id=eq.'+id,'DELETE',null,tk);ld()}catch(e){alert('删除失败:'+e.message)}}
+async function fetchEx(){
+  if(!tk){alert('请先管理员登录');return null}
+  var s=$('exs').value,e=$('exe').value;
+  var q=(s&&e)?('&work_date=gte.'+s+'&work_date=lte.'+e):(s?'&work_date=gte.'+s:(e?'&work_date=lte.'+e:''));
+  var prod=(await api('/rest/v1/production?select=*&order=work_date.asc,id.asc'+q,'GET',null,tk))||[];
+  var rps=(await api('/rest/v1/rp_records?select=*&order=work_date.asc,id.asc'+q,'GET',null,tk))||[];
+  return {prod:prod,rps:rps};
+}
+async function adminExport(){
+  try{
+    var res=await fetchEx();if(!res)return;var prod=res.prod,rps=res.rps;
+    if(!prod.length&&!rps.length){alert('该范围暂无数据');return}
+    var s=$('exs').value||'',e=$('exe').value||'',rows=[['日期','工人','搭档','机台','产品型号','产量(台)']];
+    prod.forEach(function(r){rows.push([r.work_date,r.worker,r.partner||'',fmtM(r.machine),r.product_model,r.quantity])});
+    rows.push([]);rows.push(['奖惩日期','姓名','搭档','机台','类型','金额(元)','原因']);
+    rps.forEach(function(r){rows.push([r.work_date,r.worker,r.partner||'',fmtM(r.machine),r.rp_type,r.amount,r.reason])});
+    var csv='\ufeff'+rows.map(function(row){return row.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='合装产量明细_'+(s||'全部')+'_'+(e||'')+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }catch(e){alert('导出失败:'+e.message)}
+}
+async function adminCopy(){
+  try{
+    var res=await fetchEx();if(!res)return;var prod=res.prod,rps=res.rps;
+    if(!prod.length&&!rps.length){alert('该范围暂无数据');return}
+    var s=$('exs').value||'',e=$('exe').value||'',lines=['【合装产量明细】','范围：'+(s||'全部')+'～'+(e||'')];
+    var tot=0,pm={};prod.forEach(function(r){var q=Number(r.quantity||0);tot+=q;var k=gn(r.worker,r.partner);pm[k]=(pm[k]||0)+q});
+    lines.push('全厂总产量：'+tot+'台（'+prod.length+'条）');
+    Object.keys(pm).sort(function(a,b){return pm[b]-pm[a]}).forEach(function(k,i){lines.push((i+1)+'. '+k+'：'+pm[k]+'台')});
+    var rw=0,fn=0;rps.forEach(function(r){var a=Number(r.amount||0);if(r.rp_type==='奖励')rw+=a;else fn+=a});
+    lines.push('','【奖惩】奖励：'+rw+'元，罚款：'+fn+'元，净额：'+(rw-fn)+'元');
+    rps.forEach(function(r){lines.push(r.work_date+' | '+r.worker+(r.partner?'/'+r.partner:'')+' | '+fmtM(r.machine)+' | '+r.rp_type+' '+r.amount+'元 | '+r.reason)});
+    var txt=lines.join('\n');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){alert('已复制')},function(){fbC(txt)});else fbC(txt);
+  }catch(e){alert('复制失败:'+e.message)}
+}
+function fbC(t){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');alert('已复制')}catch(e){alert('复制失败')}document.body.removeChild(ta)}
+async function loadPins(){
+  if(!tk)return;
+  try{
+    var a=(await api('/rest/v1/staff_pins?select=*&order=name.asc','GET',null,tk))||[];
+    $('pinlist').innerHTML=a.length?a.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>'+es(x.name)+'：'+es(x.pin)+'</span><button class="s" style="width:auto;padding:2px 6px;font-size:11px" onclick="delPin(\''+es(x.name)+'\')">解绑</button></div>'}).join(''):'暂无绑定记录';
+  }catch(e){$('pinlist').textContent='读取失败:'+e.message}
+}
+async function setPin(){
+  var n=$('mpname').value.trim(),p=$('mppin').value.trim();
+  if(!n||!/^\d{4}$/.test(p)){alert('请输入姓名和4位尾号');return}
+  try{
+    var rows=await api('/rest/v1/staff_pins?select=*&name=eq.'+encodeURIComponent(n),'GET',null,tk);
+    if(rows&&rows.length)await api('/rest/v1/staff_pins?name=eq.'+encodeURIComponent(n),'PATCH',JSON.stringify({pin:p}),tk);
+    else await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),tk);
+    $('mpname').value='';$('mppin').value='';loadPins();alert('已保存');
+  }catch(e){alert('失败:'+e.message)}
+}
+async function delPin(n){if(!confirm('确定解绑 '+n+' 的尾号？'))return;try{await api('/rest/v1/staff_pins?name=eq.'+encodeURIComponent(n),'DELETE',null,tk);loadPins()}catch(e){alert('失败:'+e.message)}}
+try{
+  var pe=getP(0);if($('exs'))$('exs').value=pe.s;if($('exe'))$('exe').value=pe.e;
+  if($('df'))$('df').value=td();if($('sdate'))$('sdate').value=td();if($('fd'))$('fd').value=td();if$('rdate')$('rdate').value=td();
+  $('dmode').value='2';ui();syncV();go('d');loadPub();
+}catch(e){alert('初始化错误:'+e.message)}
+</script>
+</body>
+</html>
