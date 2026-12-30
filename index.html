@@ -6,69 +6,71 @@
 <title>合装产量明细</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:8px 8px 62px;font:13px -apple-system,sans-serif;background:#f4f6f8;color:#222}
+body{margin:0;padding:8px 8px 72px;font:600 16px -apple-system,sans-serif;background:#f4f6f8;color:#222}
 .c{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px #0001}
 .r{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .r>*{flex:1;min-width:86px}
-input,select,button{padding:8px;border:1px solid #d0d5dd;border-radius:6px;font-size:13px;background:#fff;color:#222}
+input,select,button{padding:8px;border:1px solid #d0d5dd;border-radius:6px;font-size:16px;background:#fff;color:#222}
 button{background:#0f9d58;color:#fff;border:0;font-weight:600}
 button.s{background:#eef1f5;color:#333}
-button.w{background:#f59e0b;padding:3px 6px;font-size:11px;flex:none;width:auto}
-button.d{background:#e5484d;padding:3px 6px;font-size:11px;flex:none;width:auto}
+button.w{background:#f59e0b;padding:3px 6px;font-size:13px;flex:none;width:auto}
+button.d{background:#e5484d;padding:3px 6px;font-size:13px;flex:none;width:auto}
 button:disabled{opacity:.5}
 .h{display:none!important}
-.m{color:#888;font-size:11px;margin-top:4px;line-height:1.4}
+.m{color:#888;font-size:13px;margin-top:4px;line-height:1.4}
 .grp{border-bottom:1px solid #eee}
 .gh{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;cursor:pointer}
-.gh .l{display:flex;align-items:center;gap:4px;font-weight:600;font-size:14px}
-.ar{width:12px;color:#888;font-size:11px;display:inline-block}
-.q{color:#0f9d58;font-weight:700;font-size:15px}
-.days{color:#888;font-size:11px}
+.gh .l{display:flex;align-items:center;gap:4px;font-weight:600;font-size:17px}
+.ar{width:12px;color:#888;font-size:13px;display:inline-block}
+.q{color:#0f9d58;font-weight:700;font-size:18px}
+.days{color:#888;font-size:13px}
 .gb{background:#fafbfc;border-top:1px solid #f0f2f5;padding:4px 6px 6px 16px}
-.gi{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e6e9ed;font-size:12px;gap:4px}
+.gi{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e6e9ed;font-size:14px;gap:4px}
 .gi:last-child{border-bottom:0}
 .info{color:#555;flex:1}
 .qt{font-weight:600;white-space:nowrap}
-.n{position:fixed;left:0;right:0;bottom:0;height:54px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
-.n button{flex:1;background:none;color:#666;border-radius:0;font-size:11px;border:0;padding:0}
+.n{position:fixed;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
+.n button{flex:1;min-width:0;background:none;color:#666;border-radius:0;font-size:15px;font-weight:700;border:0;padding:0;white-space:nowrap;overflow:hidden}
 .n .on{color:#0f9d58;font-weight:700}
-.sum{color:#888;font-size:11px;margin:6px 0}
+.sum{color:#888;font-size:13px;margin:6px 0}
 .sum b{color:#0f9d58}
-.warn{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;font-size:11px;margin:6px 0;line-height:1.5}
+.warn{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;font-size:13px;margin:6px 0;line-height:1.5}
 .rp{border-bottom:1px solid #eee;padding:7px 2px}
 .rp1,.rp2{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.rp1{font-weight:600;font-size:13px}.rp2{font-size:11px;color:#666;margin-top:2px}
+.rp1{font-weight:600;font-size:16px}.rp2{font-size:13px;color:#666;margin-top:2px}
 .rew{color:#0f9d58;font-weight:700}.fine{color:#d93025;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
-.gbtn{background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:#333;font-weight:600;font-size:12px;text-align:center}
-.gbtn .ico{font-size:24px}
+.gbtn{background:#f8fafc;border:1px solid #eef1f5;border-radius:10px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:#333;font-weight:600;font-size:14px;text-align:center}
+.gbtn .ico{font-size:28px}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .pwd-wrap{position:relative;display:flex}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;color:#888;font-size:15px;width:auto}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;color:#888;font-size:18px;width:auto}
 .board{border-radius:12px;padding:12px 8px 10px;margin:8px 0;text-align:center;color:#fff;position:relative;overflow:hidden}
 .board.wait{background:linear-gradient(160deg,#5b1212,#7a1a1a);border:2px dashed #c9a227}
 .board.done{background:linear-gradient(160deg,#8b0000,#b91c1c);border:2px solid #ffd700;box-shadow:0 0 18px #ffd70044}
-.board .bt{color:#ffd700;letter-spacing:4px;font-size:12px;font-weight:700}
-.board .bh{font-size:20px;font-weight:800;margin:4px 0}
+.board .bt{color:#ffd700;letter-spacing:4px;font-size:14px;font-weight:700}
+.board .bh{font-size:24px;font-weight:800;margin:4px 0}
 .podium{display:flex;align-items:flex-end;gap:6px;margin-top:8px}
 .pod{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 2px}
 .pod.first{flex:1.25;padding:14px 2px;background:rgba(255,215,0,.25);border:1px solid #ffd700}
-.pod .medal{font-size:20px}.pod.first .medal{font-size:26px}
-.pod .nm{font-weight:800;font-size:14px;word-break:break-all}.pod.first .nm{font-size:17px}
-.pod .qt2{color:#ffe9a8;font-size:12px;margin-top:2px}
-.board .bs{color:#f5c6c6;font-size:11px;margin-top:8px}
+.pod .medal{font-size:24px}.pod.first .medal{font-size:30px}
+.pod .nm{font-weight:800;font-size:17px;word-break:break-all}.pod.first .nm{font-size:20px}
+.pod .qt2{color:#ffe9a8;font-size:14px;margin-top:2px}
+.board .bs{color:#f5c6c6;font-size:13px;margin-top:8px}
 .spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd700;animation:sp 1.2s ease-out infinite;opacity:0}
 @keyframes sp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-46px) scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.spark{animation:none}}
 #loginPage{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0b5cad,#0f9d58);display:flex;align-items:center;justify-content:center;padding:16px}
 .loginCard{background:#fff;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;box-shadow:0 8px 30px #0003}
-.loginCard h1{margin:0 0 4px;font-size:24px;text-align:center}
-.loginCard .sub{text-align:center;color:#888;font-size:12px;margin-bottom:16px}
+.loginCard h1{margin:0 0 4px;font-size:28px;text-align:center}
+.loginCard .sub{text-align:center;color:#888;font-size:14px;margin-bottom:16px}
 .tabs{display:flex;background:#eef1f5;border-radius:10px;padding:3px;margin-bottom:14px}
 .tabs button{flex:1;background:none;color:#666;padding:9px;border-radius:8px}
 .tabs button.on{background:#fff;color:#0f9d58;box-shadow:0 1px 3px #0002}
 .loginCard input{width:100%;margin-bottom:10px;padding:11px}
-.loginCard .big{width:100%;padding:12px;font-size:15px}
+.loginCard .big{width:100%;padding:12px;font-size:18px}
+h3{font-size:20px;font-weight:800;margin:0 0 6px}
+@media(max-width:360px){.n button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -95,15 +97,15 @@ button:disabled{opacity:.5}
 
 <div class="c h" id="hdr">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <b style="font-size:18px">合装产量明细</b>
-    <span style="display:flex;align-items:center;gap:6px"><span id="st" class="m" style="margin:0">未登录</span><button class="s h" id="logoutBtn" style="width:auto;padding:3px 8px;font-size:11px" onclick="logoutAll()">退出登录</button></span>
+    <b style="font-size:22px">合装产量明细</b>
+    <span style="display:flex;align-items:center;gap:6px"><span id="st" class="m" style="margin:0">未登录</span><button class="s h" id="logoutBtn" style="width:auto;padding:3px 8px;font-size:13px" onclick="logoutAll()">退出登录</button></span>
   </div>
 </div>
 
 <div id="vd" class="c h">
   <h3 style="margin:0 0 4px">明细查询</h3>
   <div id="dbox">
-    <div class="topbar"><span id="who" class="m" style="margin:0"></span><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="logoutAll()">退出登录</button></div>
+    <div class="topbar"><span id="who" class="m" style="margin:0"></span><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="logoutAll()">退出登录</button></div>
     <div class="r">
       <select id="dmode" onchange="onDm()">
         <option value="2">📅 本周期(26-25)</option>
@@ -118,9 +120,9 @@ button:disabled{opacity:.5}
     <div class="topbar" style="margin-top:6px">
       <div class="sum" id="sum" style="margin:0"></div>
       <div style="display:flex;gap:4px;flex:none">
-        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" onclick="togAllD(1)">展开</button>
-        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" onclick="togAllD(0)">收起</button>
-        <button class="s" style="padding:3px 6px;font-size:11px;width:auto" id="dmBtn" onclick="toggleDM()">按个人</button>
+        <button class="s" style="padding:3px 6px;font-size:13px;width:auto" onclick="togAllD(1)">展开</button>
+        <button class="s" style="padding:3px 6px;font-size:13px;width:auto" onclick="togAllD(0)">收起</button>
+        <button class="s" style="padding:3px 6px;font-size:13px;width:auto" id="dmBtn" onclick="toggleDM()">按个人</button>
       </div>
     </div>
     <div id="tb"></div><div id="dt" class="m" style="text-align:center">暂无数据</div>
@@ -169,7 +171,7 @@ button:disabled{opacity:.5}
 <div id="va" class="c h">
   <div id="eb">
     <div id="m-home">
-      <div class="topbar"><b style="font-size:15px">管理首页</b><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="lo()">退出登录</button></div>
+      <div class="topbar"><b style="font-size:18px">管理首页</b><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="lo()">退出登录</button></div>
       <div class="grid">
         <div class="gbtn" onclick="showM('prod')"><span class="ico">📝</span><span>产量录入</span></div>
         <div class="gbtn" onclick="showM('rp')"><span class="ico">⚖️</span><span>奖惩录入</span></div>
@@ -180,25 +182,25 @@ button:disabled{opacity:.5}
       </div>
     </div>
     <div id="m-prod" class="h">
-      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b id="ft" style="font-size:14px">管理员录入/修改产量</b></div>
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="showM('home')">← 返回管理首页</button><b id="ft" style="font-size:17px">管理员录入/修改产量</b></div>
       <div class="r"><input type="date" id="fd"><input id="fw" placeholder="工人(必填)"><input id="fp" placeholder="搭档(可空)"><input id="fm" type="number" min="1" placeholder="几号机(填数字)"><input id="fmo" placeholder="产品/型号(必填)"><input id="fq" type="number" placeholder="产量(必填)"></div>
       <div class="r"><button id="asbtn" onclick="as()">提交录入</button><button class="s h" id="cb" onclick="resetA()">取消修改</button></div>
       <div id="am" class="m"></div>
     </div>
     <div id="m-rp" class="h">
-      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">奖惩录入（仅管理员）</b></div>
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:17px">奖惩录入（仅管理员）</b></div>
       <div class="r"><input type="date" id="rdate"><input id="rworker" placeholder="姓名(必填)"><input id="rpartner" placeholder="搭档(可空)"><input id="rmachine" type="number" min="1" placeholder="几号机(填数字)"></div>
       <div class="r"><select id="rtype"><option value="奖励">奖励</option><option value="罚款">罚款</option></select><input id="ramount" type="number" min="1" placeholder="金额(元)(必填)"><input id="rreason" placeholder="原因(必填)"></div>
       <div class="r"><button id="rpsbtn" onclick="saveRp()">提交奖惩</button><button class="s h" id="rpcb" onclick="resetRp()">取消修改</button></div>
       <div id="rpm" class="m"></div>
     </div>
     <div id="m-pin" class="h">
-      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">员工尾号管理</b></div>
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:17px">员工尾号管理</b></div>
       <div class="r"><input id="mpname" placeholder="姓名"><input id="mppin" type="number" maxlength="4" placeholder="新4位尾号"><button class="s" onclick="setPin()">绑定/重置</button><button class="s" onclick="loadPins()">刷新</button></div>
       <div id="pinlist" class="m"></div>
     </div>
     <div id="m-exp" class="h">
-      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">数据导出（仅管理员）</b></div>
+      <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:13px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:17px">数据导出（仅管理员）</b></div>
       <div class="r"><input type="date" id="exs"><input type="date" id="exe"></div>
       <div class="r"><button class="s" onclick="adminExport()">导出Excel文件</button><button class="s" onclick="adminCopy()">复制汇总</button></div>
       <div class="m">默认本周期，可改日期导任意一段时间；只导产量（不含奖惩），Excel文件，WPS可打开</div>
@@ -659,7 +661,7 @@ async function loadPins(){
   if(!tk)return;
   try{
     var a=(await api('/rest/v1/staff_pins?select=*&order=name.asc','GET',null,tk))||[];
-    $('pinlist').innerHTML=a.length?a.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>'+es(x.name)+'：'+es(x.pin)+'</span><button class="s" style="width:auto;padding:2px 6px;font-size:11px" onclick="delPin(\''+es(x.name)+'\')">解绑</button></div>'}).join(''):'暂无绑定记录';
+    $('pinlist').innerHTML=a.length?a.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee"><span>'+es(x.name)+'：'+es(x.pin)+'</span><button class="s" style="width:auto;padding:2px 6px;font-size:13px" onclick="delPin(\''+es(x.name)+'\')">解绑</button></div>'}).join(''):'暂无绑定记录';
   }catch(e){$('pinlist').textContent='读取失败:'+e.message}
 }
 async function setPin(){
