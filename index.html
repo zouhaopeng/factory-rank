@@ -201,7 +201,7 @@ button:disabled{opacity:.5}
       <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">数据导出（仅管理员）</b></div>
       <div class="r"><input type="date" id="exs"><input type="date" id="exe"></div>
       <div class="r"><button class="s" onclick="adminExport()">导出Excel文件</button><button class="s" onclick="adminCopy()">复制汇总</button></div>
-      <div class="m">只导本周期产量（不含奖惩），Excel文件，WPS可打开</div>
+      <div class="m">默认本周期，可改日期导任意一段时间；只导产量（不含奖惩），Excel文件，WPS可打开</div>
     </div>
   </div>
 </div>
@@ -549,12 +549,13 @@ async function adminExport(){
   if(typeof XLSX==='undefined'){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}
   try{
     if(!tk){alert('请先管理员登录');return}
-    var pe=getP(0);
-    var prod=(await api('/rest/v1/production?select=*&order=work_date.asc,id.asc&work_date=gte.'+pe.s+'&work_date=lte.'+pe.e,'GET',null,tk))||[];
-    if(!prod.length){alert('本周期暂无产量数据');return}
-    var dates=[],d=new Date(pe.s+'T00:00:00'),end=new Date(pe.e+'T00:00:00');
+    var pe=getP(0),s=$('exs').value||pe.s,e=$('exe').value||pe.e;
+    if(s>e){alert('开始日期不能晚于结束日期，请检查');return}
+    var prod=(await api('/rest/v1/production?select=*&order=work_date.asc,id.asc&work_date=gte.'+s+'&work_date=lte.'+e,'GET',null,tk))||[];
+    if(!prod.length){alert('该日期范围暂无产量数据');return}
+    var dates=[],d=new Date(s+'T00:00:00'),end=new Date(e+'T00:00:00');
     while(d<=end){dates.push(d.getFullYear()+'-'+f2(d.getMonth()+1)+'-'+f2(d.getDate()));d.setDate(d.getDate()+1)}
-    var month=Number(pe.e.slice(5,7));
+    var month=Number(e.slice(5,7));
     var groups={},gord=[],personal={},partner={};
     prod.forEach(function(r){
       var w=String(r.worker||'').trim(),pa=String(r.partner||'').trim(),g=gn(w,pa),q=Number(r.quantity||0);
