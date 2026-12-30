@@ -477,11 +477,19 @@ async function lp(){
     if($('pt')){$('pt').style.display=rows.length?'none':'block';$('pt').textContent='暂无奖惩记录'}
   }catch(e){if($('pt')){$('pt').style.display='block';$('pt').textContent='读取失败:'+e.message}}
 }
+function chkQtyDate(wd,q,m){
+  if(wd>td()){m.style.color='#d93025';m.textContent='不能填未来日期，请检查日期';return false}
+  if(!(q>0)){m.style.color='#d93025';m.textContent='产量必须大于0，请检查';return false}
+  if(q>10000){m.style.color='#d93025';m.textContent='产量'+q+'台太大了，正常一天几百台，请检查是不是多填了位数';return false}
+  if(q>800&&!confirm('产量填了 '+q+' 台，正常一天几百台。\n确认没多填一位数吗？')){m.style.color='#b45309';m.textContent='已取消，请检查产量';return false}
+  return true;
+}
 async function ss(){
   if(!tk&&!staff){ui();return}
   if(busyS)return;
   var wd=$('sdate').value||td(),m=$('smg'),w=$('sw').value.trim(),p=$('sp').value.trim()||null,mc=normM($('sm').value),mo=$('smo').value.trim(),q=Number($('sq').value);
-  if(!w||!mo||!q){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
+  if(!w||!mo||!$('sq').value){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
+  if(!chkQtyDate(wd,q,m))return;
   busyS=true;$('ssbtn').disabled=true;m.style.color='#888';m.textContent='检查重复中...';
   try{
     var hit=await findDup(wd,w,p,mc,mo,null);
@@ -524,8 +532,9 @@ function lo(){logoutAll()}
 async function as(){
   if(busyA)return;
   var m=$('am'),w=$('fw').value.trim(),mo=$('fmo').value.trim(),q=Number($('fq').value);
-  if(!w||!mo||!q){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
+  if(!w||!mo||!$('fq').value){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
   var wd=$('fd').value||td(),p=$('fp').value.trim()||null,mc=normM($('fm').value);
+  if(!chkQtyDate(wd,q,m))return;
   busyA=true;$('asbtn').disabled=true;m.style.color='#888';m.textContent='检查中...';
   try{
     if(!eid){var hit=await findDup(wd,w,p,mc,mo,null);if(hit.length){var sum=0;hit.forEach(function(r){sum+=Number(r.quantity||0)});if(!confirm('提示：'+wd+'【'+gn(w,p)+'】'+(mc?' '+fmtM(mc):'')+' '+mo+' 已存在'+sum+'台。\n确定还要新增一条吗？')){m.style.color='#b45309';m.textContent='已取消新增';busyA=false;$('asbtn').disabled=false;return}}}
