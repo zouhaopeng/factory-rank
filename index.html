@@ -45,12 +45,6 @@ button:disabled{opacity:.5}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .pwd-wrap{position:relative;display:flex}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:4px;color:#888;font-size:15px;width:auto}
-.fw{position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0b1d3a,#1a0b2e);display:flex;align-items:center;justify-content:center;overflow:hidden}
-#fwC{position:absolute;inset:0;width:100%;height:100%}
-.curtain{position:relative;z-index:2;background:rgba(120,15,15,.88);border:2px solid #ffd700;border-radius:14px;padding:20px 26px;text-align:center;color:#ffd700;box-shadow:0 0 30px #ffd70055;max-width:86%}
-.curtain .t1{font-size:16px;margin-bottom:8px}
-.curtain .t2{font-size:24px;font-weight:800;margin:6px 0;color:#fff}
-.curtain .t3{font-size:18px;font-weight:700}
 .board{border-radius:12px;padding:12px 8px 10px;margin:8px 0;text-align:center;color:#fff;position:relative;overflow:hidden}
 .board.wait{background:linear-gradient(160deg,#5b1212,#7a1a1a);border:2px dashed #c9a227}
 .board.done{background:linear-gradient(160deg,#8b0000,#b91c1c);border:2px solid #ffd700;box-shadow:0 0 18px #ffd70044}
@@ -203,14 +197,6 @@ button:disabled{opacity:.5}
   </div>
 </div>
 
-<div id="fwOverlay" class="fw h">
-  <canvas id="fwC"></canvas>
-  <div class="curtain">
-    <div class="t1">🎉 恭 喜 本 周 期 第 一 名 🎉</div>
-    <div class="t2" id="fwName"></div>
-    <div class="t3" id="fwQty"></div>
-  </div>
-</div>
 
 <div class="n">
   <button id="nd" onclick="go('d')">📋 明细</button>
@@ -225,7 +211,7 @@ var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7uf
 var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
 var eid=null,drows=[],busyS=false,busyA=false,dMode=2,dP=false,dSelf=false,dTip='';
 var gD=[],openD={};var rMode=2,rCache=[],openR={},rTip='',rLock=false;var pMode=2,rpCache=[],rpid=null;
-var curPk='',curPub=false,fwLock=false;
+var curPk='',curPub=false;
 function $(i){return document.getElementById(i)}
 function f2(n){return String(n).padStart(2,'0')}
 function td(){var d=new Date();return d.getFullYear()+'-'+f2(d.getMonth()+1)+'-'+f2(d.getDate())}
@@ -307,7 +293,7 @@ async function togglePub(){
 function go(v){
   ['d','r','s','p','a'].forEach(function(x){if($('v'+x))$('v'+x).classList.toggle('h',x!==v);if($('n'+x))$('n'+x).classList.toggle('on',x===v)});
   if(v==='d'){syncV();if(tk||staff)ld()}
-  if(v==='r'){syncV();if(tk||staff)rk(true)}
+  if(v==='r'){syncV();if(tk||staff)rk()}
   if(v==='p'){lp()}
   if(v==='a'){ui()}
   if(v==='s'&&$('sdate')&&!$('sdate').value)$('sdate').value=td();
@@ -340,7 +326,7 @@ async function vf(mode){
     if(!rows||!rows.length)await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),null);
     else if(String(rows[0].pin)!==String(p)){msg.style.color='#d93025';msg.textContent='手机尾号不正确，如忘记联系管理员重置';return}
     staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='验证成功';
-    ui();syncV();if(isR)rk(true);else ld();
+    ui();syncV();if(isR)rk();else ld();
   }catch(e){msg.style.color='#d93025';msg.textContent='失败：'+e.message}
 }
 function sw(){if(tk){alert('请先到管理员页退出');return}staff='';localStorage.removeItem('sname');ui();syncV()}
@@ -387,7 +373,7 @@ async function ld(){
     drows=rows;dTip=tip;dSelf=!tk;gD=mkG(rows,dSelf?false:dP);renD();
   }catch(e){if($('dt')){$('dt').style.display='block';$('dt').textContent='读取失败:'+e.message}}
 }
-function sr(t){rMode=t;rk(true)}
+function sr(t){rMode=t;rk()}
 function togR(i){var g=rCache[i];if(!g)return;openR[g.name]=!openR[g.name];renR()}
 function renR(){
   var tot=0;rCache.forEach(function(g){tot+=g.qty});
@@ -423,7 +409,7 @@ function renBoard(pub,cache){
   if(pub)for(var i=0;i<14;i++)sparks+='<span class="spark" style="left:'+(4+i*7)+'%;bottom:8px;animation-delay:'+(i%7*0.18)+'s"></span>';
   b.innerHTML='<div class="board '+(pub?'done':'wait')+'">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+(pub?'🎉 恭喜前三名 🎉':'排名待公布')+'</div><div class="podium">'+pod(top[1],2,'')+pod(top[0],1,'first')+pod(top[2],3,'')+'</div><div class="bs">每月25号凌晨自动公布</div></div>';
 }
-async function rk(tryFW){
+async function rk(){
   if(!tk&&!staff)return;
   try{
     var p0=getP(0),pp=getP(-1),p='/rest/v1/production?select=*&order=quantity.desc',tip='';
@@ -442,36 +428,7 @@ async function rk(tryFW){
     }
     if($('rlock'))$('rlock').classList.add('h');
     rTip=tip;rLock=false;rCache=mkG(a,true);renBoard(rMode===3?true:pubOn,rCache);renR();
-    if(tryFW&&rMode===2&&rCache.length&&pubOn&&!fwLock){
-      var topQty=rCache[0].qty,names=rCache.filter(function(x){return x.qty===topQty}).map(function(x){return x.name});
-      playFW(names.join('、'),topQty);
-    }
   }catch(e){if($('rt')){$('rt').style.display='block';$('rt').textContent='读取失败:'+e.message}}
-}
-function playFW(name,qty){
-  if(fwLock)return;fwLock=true;
-  $('fwName').textContent=name;$('fwQty').textContent='共 '+qty+' 台';
-  var ov=$('fwOverlay');ov.classList.remove('h');
-  var c=$('fwC'),ctx=c.getContext('2d');
-  c.width=innerWidth;c.height=innerHeight;
-  var ps=[],end=Date.now()+2400;
-  function add(){
-    var x=Math.random()*c.width,y=Math.random()*c.height*0.6;
-    var hue=[45,0,60,35][Math.floor(Math.random()*4)];
-    for(var i=0;i<28;i++){
-      var a=Math.PI*2*i/28,sp=1+Math.random()*3.5;
-      ps.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,a:1,c:'hsl('+hue+',100%,'+(55+Math.random()*25)+'%)'});
-    }
-  }
-  var t1=setInterval(add,260);add();
-  function loop(){
-    ctx.fillStyle='rgba(11,29,58,0.25)';ctx.fillRect(0,0,c.width,c.height);
-    ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.a-=0.018;ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.28);ctx.fill()});
-    ps=ps.filter(function(p){return p.a>0});
-    if(Date.now()<end)requestAnimationFrame(loop);
-  }
-  loop();
-  setTimeout(function(){clearInterval(t1);ov.classList.add('h');ctx.clearRect(0,0,c.width,c.height);fwLock=false},2600);
 }
 function sp(t){pMode=t;lp()}
 async function lp(){
