@@ -51,6 +51,21 @@ button:disabled{opacity:.5}
 .curtain .t1{font-size:16px;margin-bottom:8px}
 .curtain .t2{font-size:24px;font-weight:800;margin:6px 0;color:#fff}
 .curtain .t3{font-size:18px;font-weight:700}
+.board{border-radius:12px;padding:12px 8px 10px;margin:8px 0;text-align:center;color:#fff;position:relative;overflow:hidden}
+.board.wait{background:linear-gradient(160deg,#5b1212,#7a1a1a);border:2px dashed #c9a227}
+.board.done{background:linear-gradient(160deg,#8b0000,#b91c1c);border:2px solid #ffd700;box-shadow:0 0 18px #ffd70044}
+.board .bt{color:#ffd700;letter-spacing:4px;font-size:12px;font-weight:700}
+.board .bh{font-size:20px;font-weight:800;margin:4px 0}
+.podium{display:flex;align-items:flex-end;gap:6px;margin-top:8px}
+.pod{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 2px}
+.pod.first{flex:1.25;padding:14px 2px;background:rgba(255,215,0,.25);border:1px solid #ffd700}
+.pod .medal{font-size:20px}.pod.first .medal{font-size:26px}
+.pod .nm{font-weight:800;font-size:14px;word-break:break-all}.pod.first .nm{font-size:17px}
+.pod .qt2{color:#ffe9a8;font-size:12px;margin-top:2px}
+.board .bs{color:#f5c6c6;font-size:11px;margin-top:8px}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd700;animation:sp 1.2s ease-out infinite;opacity:0}
+@keyframes sp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-46px) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.spark{animation:none}}
 </style>
 </head>
 <body>
@@ -103,6 +118,7 @@ button:disabled{opacity:.5}
     <div id="vmsg2" class="m"></div>
   </div>
   <div id="rbox" class="h">
+    <div id="board"></div>
     <div class="r">
       <button class="s" onclick="sr(2)">本周期(26-25)</button>
       <button class="s" onclick="sr(3)">上周期</button>
@@ -181,8 +197,8 @@ button:disabled{opacity:.5}
     <div id="m-exp" class="h">
       <div class="topbar"><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="showM('home')">← 返回管理首页</button><b style="font-size:14px">数据导出（仅管理员）</b></div>
       <div class="r"><input type="date" id="exs"><input type="date" id="exe"></div>
-      <div class="r"><button class="s" onclick="adminExport()">导出CSV文件</button><button class="s" onclick="adminCopy()">复制汇总</button></div>
-      <div class="m">默认当前周期(26-25)，含产量与奖惩</div>
+      <div class="r"><button class="s" onclick="adminExport()">导出Excel文件</button><button class="s" onclick="adminCopy()">复制汇总</button></div>
+      <div class="m">只导本周期产量（不含奖惩），Excel文件，WPS可打开</div>
     </div>
   </div>
 </div>
@@ -203,6 +219,7 @@ button:disabled{opacity:.5}
   <button id="np" onclick="go('p')">💰 奖惩</button>
   <button id="na" onclick="go('a')">⚙️ 管理员</button>
 </div>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7ufRRXKDVG_A_dsoXx2v4',AD='1442545614@qq.com';
 var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
@@ -391,6 +408,21 @@ function renR(){
   if($('rl'))$('rl').innerHTML=html;
   if($('rt')){$('rt').style.display=rCache.length?'none':'block';$('rt').textContent=rLock?'本人本周期暂无产量':'暂无数据'}
 }
+
+function renBoard(pub,cache){
+  var b=$('board');if(!b)return;
+  if(rMode===0){b.innerHTML='';return}
+  var top=(cache||[]).slice(0,3);
+  function pod(g,rank,cls){
+    var medal=rank===1?'🥇':(rank===2?'🥈':'🥉');
+    var label=rank===1?'第一名':(rank===2?'第二名':'第三名');
+    if(!pub||!g)return '<div class="pod '+cls+'"><div class="medal">'+medal+'</div><div class="nm">'+label+'</div><div class="qt2">待定</div></div>';
+    return '<div class="pod '+cls+'"><div class="medal">'+medal+'</div><div class="nm">'+es(g.name)+'</div><div class="qt2">'+g.qty+'台</div></div>';
+  }
+  var sparks='';
+  if(pub)for(var i=0;i<14;i++)sparks+='<span class="spark" style="left:'+(4+i*7)+'%;bottom:8px;animation-delay:'+(i%7*0.18)+'s"></span>';
+  b.innerHTML='<div class="board '+(pub?'done':'wait')+'">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+(pub?'🎉 恭喜前三名 🎉':'排名待公布')+'</div><div class="podium">'+pod(top[1],2,'')+pod(top[0],1,'first')+pod(top[2],3,'')+'</div><div class="bs">每月25号凌晨自动公布</div></div>';
+}
 async function rk(tryFW){
   if(!tk&&!staff)return;
   try{
@@ -406,10 +438,10 @@ async function rk(tryFW){
       var my=a.filter(function(r){return inS(r,staff)}),mt=0,ds={};
       my.forEach(function(r){mt+=Number(r.quantity||0);ds[r.work_date||'']=1});
       if($('rlock')){$('rlock').classList.remove('h');$('rlock').innerHTML='本周期排名待确认/未公开（25号凌晨或管理员提前公开后可见）<br>您本周期个人总产量：<b>'+mt+'台</b>'}
-      rTip=tip;rLock=true;rCache=[{name:staff,qty:mt,days:Object.keys(ds).filter(Boolean).length,items:my}];renR();return;
+      renBoard(false,[]);rTip=tip;rLock=true;rCache=[{name:staff,qty:mt,days:Object.keys(ds).filter(Boolean).length,items:my}];renR();return;
     }
     if($('rlock'))$('rlock').classList.add('h');
-    rTip=tip;rLock=false;rCache=mkG(a,true);renR();
+    rTip=tip;rLock=false;rCache=mkG(a,true);renBoard(rMode===3?true:pubOn,rCache);renR();
     if(tryFW&&rMode===2&&rCache.length&&pubOn&&!fwLock){
       var topQty=rCache[0].qty,names=rCache.filter(function(x){return x.qty===topQty}).map(function(x){return x.name});
       playFW(names.join('、'),topQty);
@@ -534,17 +566,54 @@ async function fetchEx(){
   return {prod:prod,rps:rps};
 }
 async function adminExport(){
+  if(typeof XLSX==='undefined'){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}
   try{
-    var res=await fetchEx();if(!res)return;var prod=res.prod,rps=res.rps;
-    if(!prod.length&&!rps.length){alert('该范围暂无数据');return}
-    var s=$('exs').value||'',e=$('exe').value||'',rows=[['日期','工人','搭档','机台','产品型号','产量(台)']];
-    prod.forEach(function(r){rows.push([r.work_date,r.worker,r.partner||'',fmtM(r.machine),r.product_model,r.quantity])});
-    rows.push([]);rows.push(['奖惩日期','姓名','搭档','机台','类型','金额(元)','原因']);
-    rps.forEach(function(r){rows.push([r.work_date,r.worker,r.partner||'',fmtM(r.machine),r.rp_type,r.amount,r.reason])});
-    var csv='\ufeff'+rows.map(function(row){return row.map(function(x){return '"'+String(x==null?'':x).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
-    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='合装产量明细_'+(s||'全部')+'_'+(e||'')+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);
-  }catch(e){alert('导出失败:'+e.message)}
+    if(!tk){alert('请先管理员登录');return}
+    var pe=getP(0);
+    var prod=(await api('/rest/v1/production?select=*&order=work_date.asc,id.asc&work_date=gte.'+pe.s+'&work_date=lte.'+pe.e,'GET',null,tk))||[];
+    if(!prod.length){alert('本周期暂无产量数据');return}
+    var dates=[],d=new Date(pe.s+'T00:00:00'),end=new Date(pe.e+'T00:00:00');
+    while(d<=end){dates.push(d.getFullYear()+'-'+f2(d.getMonth()+1)+'-'+f2(d.getDate()));d.setDate(d.getDate()+1)}
+    var month=Number(pe.e.slice(5,7));
+    var groups={},gord=[],personal={},partner={};
+    prod.forEach(function(r){
+      var w=String(r.worker||'').trim(),pa=String(r.partner||'').trim(),g=gn(w,pa),q=Number(r.quantity||0);
+      if(!groups[g]){groups[g]={};gord.push(g)}
+      var row=fmtM(r.machine)+' '+(r.product_model||'');
+      if(!groups[g][row])groups[g][row]={};
+      groups[g][row][r.work_date]=(groups[g][row][r.work_date]||0)+q;
+      [w,pa].filter(Boolean).forEach(function(n){personal[n]=(personal[n]||0)+q});
+      if(w&&pa){partner[w]=partner[w]||{};partner[pa]=partner[pa]||{};partner[w][pa]=(partner[w][pa]||0)+q;partner[pa][w]=(partner[pa][w]||0)+q}
+    });
+    function col(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+    var wb=XLSX.utils.book_new(),used={};
+    gord.sort().forEach(function(g){
+      var aoa=[[g+' 合装'+month+'月员工产量'],['产品/机台'].concat(dates.map(function(x){return Number(x.slice(5,7))+'月'+Number(x.slice(8,10))+'日'})).concat(['合计'])];
+      Object.keys(groups[g]).sort().forEach(function(row){
+        var r=aoa.length+1;
+        aoa.push([row].concat(dates.map(function(x){return groups[g][row][x]||null})).concat([{f:'SUM(B'+r+':'+col(dates.length)+r+')'}]));
+      });
+      var tr=aoa.length+1,last=col(dates.length+1);
+      var tot=['合计'];
+      for(var i=1;i<=dates.length+1;i++)tot.push({f:'SUM('+col(i)+'3:'+col(i)+(tr-1)+')'});
+      aoa.push(tot);aoa.push([]);aoa.push(['班组长签字：','','','厂长签字：']);
+      var ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols']=[{wch:18}].concat(dates.map(function(){return{wch:9}})).concat([{wch:10}]);
+      ws['!freeze']={xSplit:1,ySplit:2};
+      var name=g.replace(' / ','+').replace(/[\\/\?\*\[\]:]/g,'').slice(0,31)||'产量';
+      if(used[name])name=(name.slice(0,28)+'_'+Object.keys(used).length);
+      used[name]=1;
+      XLSX.utils.book_append_sheet(wb,ws,name);
+    });
+    var paoa=[['姓名','个人总产量','跟谁做的']];
+    Object.keys(personal).sort(function(a,b){return personal[b]-personal[a]}).forEach(function(n){
+      var withs=partner[n]?Object.keys(partner[n]).sort(function(a,b){return partner[n][b]-partner[n][a]}).map(function(x){return '跟'+x+' '+partner[n][x]}).join('、'):'单独生产';
+      paoa.push([n,personal[n],withs]);
+    });
+    var pws=XLSX.utils.aoa_to_sheet(paoa);pws['!cols']=[{wch:14},{wch:14},{wch:50}];
+    XLSX.utils.book_append_sheet(wb,pws,'个人汇总');
+    XLSX.writeFile(wb,'合装'+month+'月产量明细.xlsx');
+  }catch(e){alert('导出失败:'+e.message+'。如在微信里打不开，请点右上角用浏览器打开再导出')}
 }
 async function adminCopy(){
   try{
