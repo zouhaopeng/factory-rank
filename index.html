@@ -60,26 +60,50 @@ button:disabled{opacity:.5}
 .spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd700;animation:sp 1.2s ease-out infinite;opacity:0}
 @keyframes sp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-46px) scale(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.spark{animation:none}}
+#loginPage{position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#0b5cad,#0f9d58);display:flex;align-items:center;justify-content:center;padding:16px}
+.loginCard{background:#fff;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;box-shadow:0 8px 30px #0003}
+.loginCard h1{margin:0 0 4px;font-size:24px;text-align:center}
+.loginCard .sub{text-align:center;color:#888;font-size:12px;margin-bottom:16px}
+.tabs{display:flex;background:#eef1f5;border-radius:10px;padding:3px;margin-bottom:14px}
+.tabs button{flex:1;background:none;color:#666;padding:9px;border-radius:8px}
+.tabs button.on{background:#fff;color:#0f9d58;box-shadow:0 1px 3px #0002}
+.loginCard input{width:100%;margin-bottom:10px;padding:11px}
+.loginCard .big{width:100%;padding:12px;font-size:15px}
 </style>
 </head>
 <body>
-<div class="c">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <b style="font-size:18px">合装产量明细</b>
-    <span id="st" class="m" style="margin:0">未验证</span>
+<div id="loginPage">
+  <div class="loginCard">
+    <h1>合装产量明细</h1>
+    <div class="sub">请先登录</div>
+    <div class="tabs"><button id="tabStaff" class="on" onclick="loginTab('staff')">员工登录</button><button id="tabAdmin" onclick="loginTab('admin')">管理员登录</button></div>
+    <div id="loginStaff">
+      <input id="vname" placeholder="姓名">
+      <input id="vpin" type="number" maxlength="4" placeholder="手机尾号4位">
+      <button class="big" onclick="vf()">登录</button>
+      <div class="m">首次输入姓名+手机尾号4位自动绑定，记住本机后下次直接进入</div>
+      <div id="vmsg" class="m"></div>
+    </div>
+    <div id="loginAdmin" class="h">
+      <input id="em" type="email" value="1442545614@qq.com" placeholder="管理员邮箱">
+      <div class="pwd-wrap"><input id="pw" type="password" placeholder="请输入管理员密码" style="padding-right:36px"><button class="eye" type="button" onclick="togPw()">👁</button></div>
+      <button class="big" onclick="lg()">登录</button>
+      <div id="lm" class="m"></div>
+    </div>
   </div>
 </div>
 
-<div id="vd" class="c">
-  <h3 style="margin:0 0 4px">明细查询</h3>
-  <div id="vbox">
-    <div class="m" style="margin-top:0">首次输入姓名+手机尾号4位自动绑定；后续沿用原尾号</div>
-    <div class="r"><input id="vname" placeholder="姓名"><input id="vpin" type="number" maxlength="4" placeholder="手机尾号4位"></div>
-    <div class="r"><button onclick="vf('d')">验证进入</button></div>
-    <div id="vmsg" class="m"></div>
+<div class="c h" id="hdr">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:18px">合装产量明细</b>
+    <span style="display:flex;align-items:center;gap:6px"><span id="st" class="m" style="margin:0">未登录</span><button class="s h" id="logoutBtn" style="width:auto;padding:3px 8px;font-size:11px" onclick="logoutAll()">退出登录</button></span>
   </div>
-  <div id="dbox" class="h">
-    <div class="topbar"><span id="who" class="m" style="margin:0"></span><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="sw()">切换身份</button></div>
+</div>
+
+<div id="vd" class="c h">
+  <h3 style="margin:0 0 4px">明细查询</h3>
+  <div id="dbox">
+    <div class="topbar"><span id="who" class="m" style="margin:0"></span><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="logoutAll()">退出登录</button></div>
     <div class="r">
       <select id="dmode" onchange="onDm()">
         <option value="2">📅 本周期(26-25)</option>
@@ -105,13 +129,7 @@ button:disabled{opacity:.5}
 
 <div id="vr" class="c h">
   <h3 style="margin:0 0 4px">产量排名（按个人累计）</h3>
-  <div id="vbox2">
-    <div class="m" style="margin-top:0">输入姓名+手机尾号4位。未到25号可查自己本周期总产量；25号凌晨或管理员提前公开后看全员排名。</div>
-    <div class="r"><input id="vname2" placeholder="姓名"><input id="vpin2" type="number" maxlength="4" placeholder="手机尾号4位"></div>
-    <div class="r"><button onclick="vf('r')">验证进入</button></div>
-    <div id="vmsg2" class="m"></div>
-  </div>
-  <div id="rbox" class="h">
+  <div id="rbox">
     <div id="board"></div>
     <div class="r">
       <button class="s" onclick="sr(2)">本周期(26-25)</button>
@@ -137,7 +155,7 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="vp" class="c h">
-  <h3 style="margin:0 0 4px">奖惩记录（所有人可直接看）</h3>
+  <h3 style="margin:0 0 4px">奖惩记录</h3>
   <div class="r">
     <button class="s" onclick="sp(1)">今天</button>
     <button class="s" onclick="sp(2)">本周期(26-25)</button>
@@ -149,16 +167,7 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="va" class="c h">
-  <div id="lb">
-    <h3 style="margin:0 0 8px">管理员登录</h3>
-    <div class="m" style="margin:0 0 2px">用户名/邮箱</div>
-    <input id="em" type="email" value="1442545614@qq.com" style="margin-bottom:8px">
-    <div class="m" style="margin:0 0 2px">密码</div>
-    <div class="pwd-wrap"><input id="pw" type="password" placeholder="请输入管理员密码" style="padding-right:36px"><button class="eye" type="button" onclick="togPw()">👁</button></div>
-    <div class="r"><button onclick="lg()" style="padding:10px">登录</button></div>
-    <div id="lm" class="m"></div>
-  </div>
-  <div id="eb" class="h">
+  <div id="eb">
     <div id="m-home">
       <div class="topbar"><b style="font-size:15px">管理首页</b><button class="s" style="width:auto;padding:3px 8px;font-size:11px" onclick="lo()">退出登录</button></div>
       <div class="grid">
@@ -198,7 +207,7 @@ button:disabled{opacity:.5}
 </div>
 
 
-<div class="n">
+<div class="n h" id="nav">
   <button id="nd" onclick="go('d')">📋 明细</button>
   <button id="nr" onclick="go('r')">🏆 排名</button>
   <button id="ns" onclick="go('s')">✍️ 填报</button>
@@ -291,6 +300,8 @@ async function togglePub(){
   }catch(e){alert('操作失败:'+e.message)}
 }
 function go(v){
+  if(!tk&&!staff){ui();return}
+  if(v==='a'&&!tk)v='d';
   ['d','r','s','p','a'].forEach(function(x){if($('v'+x))$('v'+x).classList.toggle('h',x!==v);if($('n'+x))$('n'+x).classList.toggle('on',x===v)});
   if(v==='d'){syncV();if(tk||staff)ld()}
   if(v==='r'){syncV();if(tk||staff)rk()}
@@ -298,11 +309,24 @@ function go(v){
   if(v==='a'){ui()}
   if(v==='s'&&$('sdate')&&!$('sdate').value)$('sdate').value=td();
 }
+function loginTab(t){
+  $('tabStaff').classList.toggle('on',t==='staff');$('tabAdmin').classList.toggle('on',t==='admin');
+  $('loginStaff').classList.toggle('h',t!=='staff');$('loginAdmin').classList.toggle('h',t!=='admin');
+}
 function ui(){
-  if($('st'))$('st').textContent=tk?'管理员已登录':(staff?'员工：'+staff:'未验证');
-  if($('lb'))$('lb').classList.toggle('h',!!tk);
-  if($('eb'))$('eb').classList.toggle('h',!tk);
+  var ok=!!tk||!!staff;
+  if($('loginPage'))$('loginPage').classList.toggle('h',ok);
+  if($('hdr'))$('hdr').classList.toggle('h',!ok);
+  if($('nav'))$('nav').classList.toggle('h',!ok);
+  if($('na'))$('na').classList.toggle('h',!tk);
+  if($('logoutBtn'))$('logoutBtn').classList.toggle('h',!ok);
+  if(!ok)['d','r','s','p','a'].forEach(function(x){if($('v'+x))$('v'+x).classList.add('h')});
+  if($('st'))$('st').textContent=tk?'管理员已登录':(staff?'员工：'+staff:'未登录');
   if(tk){showM('home');loadPub()}
+}
+function logoutAll(){
+  tk='';staff='';localStorage.removeItem('atk');localStorage.removeItem('sname');
+  resetA();resetRp();ui();syncV();loginTab('staff');
 }
 function showM(sub){
   ['home','prod','rp','pin','exp'].forEach(function(x){if($('m-'+x))$('m-'+x).classList.toggle('h',x!==sub)});
@@ -310,26 +334,23 @@ function showM(sub){
   if(sub==='home')loadPub();
 }
 function syncV(){
-  var ok=!!tk||!!staff;
-  if($('vbox'))$('vbox').classList.toggle('h',ok);if($('dbox'))$('dbox').classList.toggle('h',!ok);
-  if($('vbox2'))$('vbox2').classList.toggle('h',ok);if($('rbox'))$('rbox').classList.toggle('h',!ok);
   if($('who'))$('who').textContent=tk?'管理员(看全员)':('当前员工：'+staff);
   if($('rbtnAll'))$('rbtnAll').classList.toggle('h',!tk);
   if($('dmBtn'))$('dmBtn').classList.toggle('h',!tk);
 }
-async function vf(mode){
-  var isR=mode==='r',n=(isR?$('vname2'):$('vname')).value.trim(),p=(isR?$('vpin2'):$('vpin')).value.trim(),msg=isR?$('vmsg2'):$('vmsg');
+async function vf(){
+  var n=$('vname').value.trim(),p=$('vpin').value.trim(),msg=$('vmsg');
   if(!n||!/^\d{4}$/.test(p)){msg.style.color='#d93025';msg.textContent='请输入姓名和4位数字手机尾号';return}
   msg.style.color='#888';msg.textContent='验证中...';
   try{
     var rows=await api('/rest/v1/staff_pins?select=*&name=eq.'+encodeURIComponent(n),'GET',null,null);
     if(!rows||!rows.length)await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),null);
     else if(String(rows[0].pin)!==String(p)){msg.style.color='#d93025';msg.textContent='手机尾号不正确，如忘记联系管理员重置';return}
-    staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='验证成功';
-    ui();syncV();if(isR)rk();else ld();
+    staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='登录成功';
+    ui();syncV();go('d');
   }catch(e){msg.style.color='#d93025';msg.textContent='失败：'+e.message}
 }
-function sw(){if(tk){alert('请先到管理员页退出');return}staff='';localStorage.removeItem('sname');ui();syncV()}
+function sw(){logoutAll()}
 function onDm(){var v=$('dmode').value;dMode=Number(v);$('dcust').classList.toggle('h',v!=='4');if(v==='4'){if(!$('ds').value)$('ds').value=td();if(!$('de').value)$('de').value=td()}ld()}
 function toggleDM(){if(!tk)return;dP=!dP;openD={};$('dmBtn').textContent=dP?'按班组':'按个人';ld()}
 function togD(i){var g=gD[i];if(!g)return;openD[g.name]=!openD[g.name];renD()}
@@ -432,6 +453,7 @@ async function rk(){
 }
 function sp(t){pMode=t;lp()}
 async function lp(){
+  if(!tk&&!staff)return;
   try{
     var p0=getP(0),pp=getP(-1),p='/rest/v1/rp_records?select=*&order=work_date.desc,id.desc',tip='';
     if(pMode===1){p+='&work_date=eq.'+td();tip=td()}
@@ -456,6 +478,7 @@ async function lp(){
   }catch(e){if($('pt')){$('pt').style.display='block';$('pt').textContent='读取失败:'+e.message}}
 }
 async function ss(){
+  if(!tk&&!staff){ui();return}
   if(busyS)return;
   var wd=$('sdate').value||td(),m=$('smg'),w=$('sw').value.trim(),p=$('sp').value.trim()||null,mc=normM($('sm').value),mo=$('smo').value.trim(),q=Number($('sq').value);
   if(!w||!mo||!q){m.style.color='#d93025';m.textContent='工人、型号、产量必填';return}
@@ -493,11 +516,11 @@ async function lg(){
   try{
     var r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
     var d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'密码错误');
-    tk=d.access_token;localStorage.setItem('atk',tk);m.style.color='#0f9d58';m.textContent='';
-    ui();resetA();resetRp();syncV();ld();loadPub();
+    tk=d.access_token;staff='';localStorage.removeItem('sname');localStorage.setItem('atk',tk);m.style.color='#0f9d58';m.textContent='';
+    ui();resetA();resetRp();syncV();go('a');loadPub();
   }catch(e){m.style.color='#d93025';m.textContent='登录失败:'+e.message}
 }
-function lo(){tk='';localStorage.removeItem('atk');ui();resetA();resetRp();syncV()}
+function lo(){logoutAll()}
 async function as(){
   if(busyA)return;
   var m=$('am'),w=$('fw').value.trim(),mo=$('fmo').value.trim(),q=Number($('fq').value);
@@ -615,7 +638,7 @@ try{
   if($('fd'))$('fd').value=td();
   if($('rdate'))$('rdate').value=td();
   $('dmode').value='2';
-  ui();syncV();go('d');loadPub();
+  ui();syncV();if(tk)go('a');else if(staff)go('d');loadPub();
 }catch(e){alert('初始化错误:'+e.message)}
 </script>
 </body>
