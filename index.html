@@ -214,7 +214,7 @@ button:disabled{opacity:.5}
   <button id="np" onclick="go('p')">💰 奖惩</button>
   <button id="na" onclick="go('a')">⚙️ 管理员</button>
 </div>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
 var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7ufRRXKDVG_A_dsoXx2v4',AD='1442545614@qq.com';
 var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
@@ -546,7 +546,7 @@ async function fetchEx(){
   return {prod:prod,rps:rps};
 }
 async function adminExport(){
-  if(typeof XLSX==='undefined'){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}
+  if(typeof ExcelJS==='undefined'){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}
   try{
     if(!tk){alert('请先管理员登录');return}
     var pe=getP(0),s=$('exs').value||pe.s,e=$('exe').value||pe.e;
@@ -567,33 +567,67 @@ async function adminExport(){
       if(w&&pa){partner[w]=partner[w]||{};partner[pa]=partner[pa]||{};partner[w][pa]=(partner[w][pa]||0)+q;partner[pa][w]=(partner[pa][w]||0)+q}
     });
     function col(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
-    var wb=XLSX.utils.book_new(),used={};
+    var wb=new ExcelJS.Workbook(),used={};
+    var thin={style:'thin',color:{argb:'FF999999'}};
+    var bord={top:thin,left:thin,bottom:thin,right:thin};
+    var ctr={horizontal:'center',vertical:'center',wrapText:true};
+    function styleRange(ws,r1,c1,r2,c2,fn){for(var r=r1;r<=r2;r++)for(var c=c1;c<=c2;c++)fn(ws.getCell(r,c),r,c)}
     gord.sort().forEach(function(g){
-      var aoa=[[g+' 合装'+month+'月员工产量'],['产品/机台'].concat(dates.map(function(x){return Number(x.slice(5,7))+'月'+Number(x.slice(8,10))+'日'})).concat(['合计'])];
-      Object.keys(groups[g]).sort().forEach(function(row){
-        var r=aoa.length+1;
-        aoa.push([row].concat(dates.map(function(x){return groups[g][row][x]||null})).concat([{f:'SUM(B'+r+':'+col(dates.length)+r+')'}]));
-      });
-      var tr=aoa.length+1,last=col(dates.length+1);
-      var tot=['合计'];
-      for(var i=1;i<=dates.length+1;i++)tot.push({f:'SUM('+col(i)+'3:'+col(i)+(tr-1)+')'});
-      aoa.push(tot);aoa.push([]);aoa.push(['班组长签字：','','','厂长签字：']);
-      var ws=XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols']=[{wch:18}].concat(dates.map(function(){return{wch:9}})).concat([{wch:10}]);
-      ws['!freeze']={xSplit:1,ySplit:2};
       var name=g.replace(' / ','+').replace(/[\\/\?\*\[\]:]/g,'').slice(0,31)||'产量';
       if(used[name])name=(name.slice(0,28)+'_'+Object.keys(used).length);
       used[name]=1;
-      XLSX.utils.book_append_sheet(wb,ws,name);
+      var ws=wb.addWorksheet(name),ncol=dates.length+2;
+      ws.columns=[{width:24}].concat(dates.map(function(){return{width:11}})).concat([{width:13}]);
+      ws.mergeCells(1,1,1,ncol);
+      var t=ws.getCell(1,1);t.value=g+' 合装'+month+'月员工产量';t.font={name:'Microsoft YaHei',size:16,bold:true,color:{argb:'FFFFFFFF'}};t.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF38761D'}};t.alignment=ctr;
+      ws.getRow(1).height=30;
+      var hdr=['产品/机台'].concat(dates.map(function(x){return Number(x.slice(5,7))+'月'+Number(x.slice(8,10))+'日'})).concat(['合计']);
+      hdr.forEach(function(v,i){var c=ws.getCell(2,i+1);c.value=v;c.font={name:'Microsoft YaHei',size:11,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EAD3'}};c.alignment=ctr;c.border=bord});
+      ws.getRow(2).height=22;
+      var r=3;
+      Object.keys(groups[g]).sort().forEach(function(row){
+        var sum=0;
+        var c0=ws.getCell(r,1);c0.value=row;c0.font={name:'Microsoft YaHei',size:11};c0.alignment={vertical:'center',wrapText:true};c0.border=bord;
+        dates.forEach(function(x,i){var v=groups[g][row][x]||null;if(v)sum+=v;var c=ws.getCell(r,i+2);c.value=v;c.font={name:'Microsoft YaHei',size:11};c.alignment=ctr;c.border=bord;c.numFmt='0'});
+        var ct=ws.getCell(r,ncol);ct.value={formula:'SUM(B'+r+':'+col(dates.length)+r+')',result:sum};ct.font={name:'Microsoft YaHei',size:11,bold:true};ct.alignment=ctr;ct.border=bord;ct.numFmt='0';
+        ws.getRow(r).height=20;r++;
+      });
+      var tr=r;
+      styleRange(ws,tr,1,tr,ncol,function(c,rr,cc){
+        c.font={name:'Microsoft YaHei',size:11,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}};c.alignment=ctr;c.border=bord;c.numFmt='0';
+        if(cc===1)c.value='合计';
+        else{var tot=0;Object.keys(groups[g]).forEach(function(row){if(cc<=dates.length+1)tot+=groups[g][row][dates[cc-2]]||0});if(cc===ncol){tot=0;Object.keys(groups[g]).forEach(function(row){dates.forEach(function(x){tot+=groups[g][row][x]||0})})}
+          c.value={formula:'SUM('+col(cc-1)+'3:'+col(cc-1)+(tr-1)+')',result:tot}}
+      });
+      ws.getRow(tr).height=22;
+      var sr=tr+2;
+      ws.getCell(sr,1).value='班组长签字：';ws.getCell(sr,Math.min(5,ncol)).value='厂长签字：';
+      [1,Math.min(5,ncol)].forEach(function(cc){var c=ws.getCell(sr,cc);c.font={name:'Microsoft YaHei',size:12};c.alignment={vertical:'center'}});
+      ws.getRow(sr).height=28;
+      ws.views=[{state:'frozen',xSplit:1,ySplit:2}];
+      ws.pageSetup={orientation:'landscape',paperSize:9,fitToWidth:1,fitToHeight:0,fitToPage:true};
+      ws.printTitleRows='1:2';
     });
-    var paoa=[['姓名','个人总产量','跟谁做的']];
+    var pws=wb.addWorksheet('个人汇总');
+    pws.columns=[{width:16},{width:16},{width:56}];
+    pws.mergeCells(1,1,1,3);
+    var pt=pws.getCell(1,1);pt.value='合装'+month+'月个人汇总';pt.font={name:'Microsoft YaHei',size:16,bold:true,color:{argb:'FFFFFFFF'}};pt.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF38761D'}};pt.alignment=ctr;
+    pws.getRow(1).height=30;
+    ['姓名','个人总产量','跟谁做的'].forEach(function(v,i){var c=pws.getCell(2,i+1);c.value=v;c.font={name:'Microsoft YaHei',size:11,bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9EAD3'}};c.alignment=ctr;c.border=bord});
+    pws.getRow(2).height=22;
+    var pr=3;
     Object.keys(personal).sort(function(a,b){return personal[b]-personal[a]}).forEach(function(n){
       var withs=partner[n]?Object.keys(partner[n]).sort(function(a,b){return partner[n][b]-partner[n][a]}).map(function(x){return '跟'+x+' '+partner[n][x]}).join('、'):'单独生产';
-      paoa.push([n,personal[n],withs]);
+      [n,personal[n],withs].forEach(function(v,i){var c=pws.getCell(pr,i+1);c.value=v;c.font={name:'Microsoft YaHei',size:11,bold:i===1};c.alignment=i===2?{vertical:'center',wrapText:true}:ctr;c.border=bord;if(i===1)c.numFmt='0'});
+      pws.getRow(pr).height=20;pr++;
     });
-    var pws=XLSX.utils.aoa_to_sheet(paoa);pws['!cols']=[{wch:14},{wch:14},{wch:50}];
-    XLSX.utils.book_append_sheet(wb,pws,'个人汇总');
-    XLSX.writeFile(wb,'合装'+month+'月产量明细.xlsx');
+    pws.views=[{state:'frozen',ySplit:2}];
+    pws.pageSetup={orientation:'portrait',paperSize:9,fitToWidth:1,fitToHeight:0,fitToPage:true};
+    pws.printTitleRows='1:2';
+    var buf=await wb.xlsx.writeBuffer();
+    var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='合装'+month+'月产量明细.xlsx';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
   }catch(e){alert('导出失败:'+e.message+'。如在微信里打不开，请点右上角用浏览器打开再导出')}
 }
 async function adminCopy(){
