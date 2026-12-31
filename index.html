@@ -89,6 +89,7 @@ button.s{box-shadow:none}
 .n .on{background:#0f9d58;color:#fff;box-shadow:0 4px 12px rgba(15,157,88,.4)}
 @media(max-width:360px){.n button{font-size:13px}}
 .today{margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700}.today.ok{background:#e6f4ea;color:#137333}.today.no{background:#fce8e6;color:#a50e0e}#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#137333}#loading.h{display:none}
+.loginOpts{display:flex;justify-content:space-between;gap:12px;margin:2px 2px 10px;font-size:15px;font-weight:700;color:#333}.loginOpts label{display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}.loginOpts input{width:20px;height:20px;margin:0;padding:0;accent-color:#0f9d58;flex:none}
 #fwCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 </style>
 </head>
@@ -101,13 +102,15 @@ button.s{box-shadow:none}
     <div id="loginStaff">
       <input id="vname" placeholder="姓名">
       <input id="vpin" type="number" maxlength="4" placeholder="手机尾号4位">
+      <div class="loginOpts"><label><input type="checkbox" id="sRemember" onchange="loginOpt('staff')">记住密码</label><label><input type="checkbox" id="sAuto" onchange="loginOpt('staff')">自动登录</label></div>
       <button class="big" onclick="vf()">登录</button>
-      <div class="m">首次输入姓名+手机尾号4位自动绑定，记住本机后下次直接进入</div>
+      <div class="m">首次输入姓名+手机尾号4位自动绑定；勾选自动登录后下次直接进入</div>
       <div id="vmsg" class="m"></div>
     </div>
     <div id="loginAdmin" class="h">
       <input id="em" type="email" value="1442545614@qq.com" placeholder="管理员邮箱">
       <div class="pwd-wrap"><input id="pw" type="password" placeholder="请输入管理员密码" style="padding-right:36px"><button class="eye" type="button" onclick="togPw()">👁</button></div>
+      <div class="loginOpts"><label><input type="checkbox" id="aRemember" onchange="loginOpt('admin')">记住密码</label><label><input type="checkbox" id="aAuto" onchange="loginOpt('admin')">自动登录</label></div>
       <button class="big" onclick="lg()">登录</button>
       <div id="lm" class="m"></div>
     </div>
@@ -241,6 +244,24 @@ button.s{box-shadow:none}
 <script>
 var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7ufRRXKDVG_A_dsoXx2v4',AD='1442545614@qq.com';
 var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
+var loginPrefs={staff:{remember:false,auto:false,name:'',pin:''},admin:{remember:false,auto:false,email:'',pw:''},last:'staff'};
+try{var _lp=JSON.parse(localStorage.getItem('loginPrefs')||'null');if(_lp&&_lp.staff&&_lp.admin)loginPrefs=_lp;else{if(staff)loginPrefs.staff={remember:true,auto:true,name:staff,pin:''};if(tk){loginPrefs.admin={remember:true,auto:true,email:AD,pw:''};loginPrefs.last='admin'}} }catch(e){}
+if(!loginPrefs.admin.auto)tk='';if(!loginPrefs.staff.auto)staff='';
+if(loginPrefs.last==='admin')staff='';else tk='';
+function loginOpt(t){var r=$(t==='staff'?'sRemember':'aRemember'),a=$(t==='staff'?'sAuto':'aAuto');if(a.checked)r.checked=true;if(!r.checked)a.checked=false}
+function applyLoginPrefs(){
+  $('sRemember').checked=!!loginPrefs.staff.remember;$('sAuto').checked=!!loginPrefs.staff.auto;
+  $('aRemember').checked=!!loginPrefs.admin.remember;$('aAuto').checked=!!loginPrefs.admin.auto;
+  if(loginPrefs.staff.remember){$('vname').value=loginPrefs.staff.name||'';$('vpin').value=loginPrefs.staff.pin||''}else{$('vname').value='';$('vpin').value=''}
+  if(loginPrefs.admin.remember){$('em').value=loginPrefs.admin.email||AD;$('pw').value=loginPrefs.admin.pw||''}else{$('em').value=AD;$('pw').value=''}
+  loginTab(loginPrefs.last==='admin'?'admin':'staff');
+}
+function saveLoginPrefs(t){
+  loginOpt(t);
+  if(t==='staff'){var r=$('sRemember').checked,a=$('sAuto').checked;loginPrefs.staff={remember:r,auto:a,name:r?$('vname').value.trim():'',pin:r?$('vpin').value.trim():''};if(a)localStorage.setItem('sname',staff);else localStorage.removeItem('sname')}
+  else{var r2=$('aRemember').checked,a2=$('aAuto').checked;loginPrefs.admin={remember:r2,auto:a2,email:r2?$('em').value.trim():'',pw:r2?$('pw').value:''};if(a2)localStorage.setItem('atk',tk);else localStorage.removeItem('atk')}
+  loginPrefs.last=t;localStorage.setItem('loginPrefs',JSON.stringify(loginPrefs));
+}
 var eid=null,drows=[],busyS=false,busyA=false,dMode=2,dP=false,dSelf=false,dTip='';
 var gD=[],openD={};var rMode=2,rCache=[],openR={},rTip='',rLock=false;var pMode=2,rpCache=[],rpid=null;
 var curPk='',curPub=false;
@@ -351,7 +372,7 @@ function ui(){
 function logoutAll(){
   tk='';staff='';localStorage.removeItem('atk');localStorage.removeItem('sname');
   ['sw','sp','sm','smo','sq'].forEach(function(i){if($(i))$(i).value=''});
-  resetA();resetRp();ui();syncV();loginTab('staff');
+  resetA();resetRp();ui();syncV();applyLoginPrefs();
 }
 function showM(sub){
   ['home','prod','rp','pin','exp'].forEach(function(x){if($('m-'+x))$('m-'+x).classList.toggle('h',x!==sub)});
@@ -372,7 +393,7 @@ async function vf(){
     var rows=await api('/rest/v1/staff_pins?select=*&name=eq.'+encodeURIComponent(n),'GET',null,null);
     if(!rows||!rows.length)await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),null);
     else if(String(rows[0].pin)!==String(p)){msg.style.color='#d93025';msg.textContent='手机尾号不正确，如忘记联系管理员重置';return}
-    staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='登录成功';
+    staff=n;tk='';localStorage.removeItem('atk');saveLoginPrefs('staff');msg.style.color='#0f9d58';msg.textContent='登录成功';
     ui();syncV();fillWorker();go('d');
   }catch(e){msg.style.color='#d93025';msg.textContent='失败：'+e.message}
 }
@@ -608,7 +629,7 @@ async function lg(){
   try{
     var r=await fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
     var d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'密码错误');
-    tk=d.access_token;staff='';localStorage.removeItem('sname');localStorage.setItem('atk',tk);m.style.color='#0f9d58';m.textContent='';
+    tk=d.access_token;staff='';localStorage.removeItem('sname');saveLoginPrefs('admin');m.style.color='#0f9d58';m.textContent='';
     ui();resetA();resetRp();syncV();go('a');loadPub();
   }catch(e){m.style.color='#d93025';m.textContent='登录失败:'+e.message}
 }
@@ -767,7 +788,7 @@ try{
   if($('fd'))$('fd').value=td();
   if($('rdate'))$('rdate').value=td();
   $('dmode').value='2';
-  ui();syncV();if(tk)go('a');else if(staff)go('d');loadPub();
+  applyLoginPrefs();ui();syncV();if(tk)go('a');else if(staff)go('d');loadPub();
 }catch(e){alert('初始化错误:'+e.message)}
 </script>
 </body>
