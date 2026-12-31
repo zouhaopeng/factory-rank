@@ -315,7 +315,7 @@ async function togglePub(){
     curPub=false;alert('已恢复隐藏');loadPub();return;
   }
   if(td()>=getP(0).e){alert('已到25号，排名已自动公开');return}
-  if(!confirm('确定提前公开本周期排名？公开后所有员工都能看到全员排名。'))return;
+  if(!confirm('确定提前公开本周期排名？公开后每位员工只能看到自己的名次和产量，看不到别人。'))return;
   try{
     var rows=await api('/rest/v1/period_pub?select=pkey&pkey=eq.'+encodeURIComponent(pk),'GET',null,tk);
     if(rows&&rows.length)await api('/rest/v1/period_pub?pkey=eq.'+encodeURIComponent(pk),'PATCH',JSON.stringify({is_pub:true}),tk);
@@ -431,11 +431,15 @@ function sr(t){rMode=t;rk()}
 function togR(i){var g=rCache[i];if(!g)return;openR[g.name]=!openR[g.name];renR()}
 function renR(){
   var tot=0;rCache.forEach(function(g){tot+=g.qty});
-  if($('rsum'))$('rsum').innerHTML=rCache.length?(es(rTip)+' · 共'+rCache.length+'人 · 总计 <b>'+tot+'台</b>'):'';
+  if($('rsum')){
+    if(!tk&&rCache.length){var me=rCache[0];$('rsum').innerHTML=es(rTip)+(rLock?' · 您个人总产量 <b>'+me.qty+'台</b>':(me.rank>0?' · 您第'+me.rank+'名 · 个人总产量 <b>'+me.qty+'台</b>':' · 您暂无产量，未上榜'))}
+    else $('rsum').innerHTML=rCache.length?(es(rTip)+' · 共'+rCache.length+'人 · 总计 <b>'+tot+'台</b>'):'';
+  }
   var html='';
   rCache.forEach(function(g,idx){
     var op=!!openR[g.name];
-    html+='<div class="grp"><div class="gh" onclick="togR('+idx+')"><div class="l"><span class="ar">'+(op?'▼':'▶')+'</span><span>'+(idx+1)+'. '+es(g.name)+'</span></div><div><span class="q">'+g.qty+'台</span> <span class="days">'+g.days+'天</span></div></div>';
+    var rankTxt=g.rank>0?g.rank+'. ':((g.rank===0||rLock)?'':(idx+1)+'. ');
+    html+='<div class="grp"><div class="gh" onclick="togR('+idx+')"><div class="l"><span class="ar">'+(op?'▼':'▶')+'</span><span>'+rankTxt+es(g.name)+'</span></div><div><span class="q">'+g.qty+'台</span> <span class="days">'+g.days+'天</span></div></div>';
     if(op){
       html+='<div class="gb">';
       g.items.forEach(function(r){
@@ -486,6 +490,16 @@ function renBoard(pub,cache){
   }
   var sparks='';
   if(pub)for(var i=0;i<14;i++)sparks+='<span class="spark" style="left:'+(4+i*7)+'%;bottom:8px;animation-delay:'+(i%7*0.18)+'s"></span>';
+  if(pub&&!tk){
+    var me=(cache||[])[0]||{name:staff,qty:0,rank:0};
+    var medal=me.rank===1?'🥇':(me.rank===2?'🥈':(me.rank===3?'🥉':'🏆'));
+    var label=me.rank===1?'第一名':(me.rank===2?'第二名':(me.rank===3?'第三名':(me.rank>0?'第'+me.rank+'名':'未上榜')));
+    var head=me.rank>0&&me.rank<=3?'🎉 恭喜您获得'+label+' 🎉':'排名已公布';
+    var sub=me.rank>0?'您是'+label+' · 个人总产量 '+me.qty+'台':'您暂无产量，未上榜';
+    b.innerHTML='<div class="board done">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+head+'</div><div class="podium" style="justify-content:center"><div class="pod first" style="flex:0 1 240px"><div class="medal">'+medal+'</div><div class="nm">'+es(me.name)+'</div><div class="qt2">'+label+' · '+me.qty+'台</div></div></div><div class="bs">'+sub+'<br>您只能看到自己的名次和产量</div></div>';
+    if(rMode===2)playFireworks();
+    return;
+  }
   b.innerHTML='<div class="board '+(pub?'done':'wait')+'">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+(pub?'🎉 恭喜前三名 🎉':'排名待公布')+'</div><div class="podium">'+pod(top[1],2,'')+pod(top[0],1,'first')+pod(top[2],3,'')+'</div><div class="bs">每月25号凌晨自动公布</div></div>';
   if(pub&&rMode===2)playFireworks();
 }
@@ -504,11 +518,20 @@ async function rk(){
     if(!tk&&rMode===2&&!pubOn){
       var my=a.filter(function(r){return inS(r,staff)}),mt=0,ds={};
       my.forEach(function(r){mt+=Number(r.quantity||0);ds[r.work_date||'']=1});
-      if($('rlock')){$('rlock').classList.remove('h');$('rlock').innerHTML='本周期排名待确认/未公开（25号凌晨或管理员提前公开后可见）<br>您本周期个人总产量：<b>'+mt+'台</b>'}
-      renBoard(false,[]);rTip=tip;rLock=true;rCache=[{name:staff,qty:mt,days:Object.keys(ds).filter(Boolean).length,items:my}];renR();return;
+      if($('rlock')){$('rlock').classList.remove('h');$('rlock').innerHTML='本周期排名待确认/未公开（25号凌晨或管理员提前公开后，可看到自己的名次）<br>您本周期个人总产量：<b>'+mt+'台</b>'}
+      renBoard(false,[]);rTip=tip;rLock=true;rCache=[{name:staff,qty:mt,days:Object.keys(ds).filter(Boolean).length,items:my,rank:0}];renR();return;
     }
     if($('rlock'))$('rlock').classList.add('h');
-    rTip=tip;rLock=false;rCache=mkG(a,true);renBoard(rMode===3?true:pubOn,rCache);renR();
+    rTip=tip;rLock=false;
+    var all=mkG(a,true);
+    if(!tk){
+      var myIdx=-1;
+      for(var i=0;i<all.length;i++)if(all[i].name===staff){myIdx=i;break}
+      var me=myIdx>=0?all[myIdx]:{name:staff,qty:0,days:0,items:[]};
+      me.rank=myIdx>=0?myIdx+1:0;
+      rCache=[me];
+    }else rCache=all;
+    renBoard(rMode===3?true:pubOn,rCache);renR();
   }catch(e){if($('rt')){$('rt').style.display='block';$('rt').textContent='读取失败:'+e.message}}finally{setLoading(false)}
 }
 function sp(t){pMode=t;lp()}
