@@ -89,9 +89,9 @@ button.s{box-shadow:none}
 .gh{padding:11px 2px}
 .gbtn{border-radius:14px;box-shadow:0 3px 10px rgba(20,83,45,.08);background:#f4fbf7}
 .n{height:74px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;background:rgba(255,255,255,.97);border-top:0;box-shadow:0 -4px 18px rgba(20,83,45,.14)}
-.n button{border-radius:999px;line-height:1.18;padding:4px calc(50% - 1.65em);white-space:normal;word-break:keep-all}
+.n button{flex:1 1 0;min-width:0;width:0;border-radius:999px;line-height:1.15;padding:4px 0;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .n .on{background:#0f9d58;color:#fff;box-shadow:0 4px 12px rgba(15,157,88,.4)}
-@media(max-width:360px){.n button{font-size:13px;padding:4px calc(50% - 1.65em)}}
+@media(max-width:360px){.n button{font-size:13px}}
 .today{margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700}.today.ok{background:#e6f4ea;color:#137333}.today.no{background:#fce8e6;color:#a50e0e}#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#137333}#loading.h{display:none}
 </style>
 </head>
@@ -234,11 +234,11 @@ button.s{box-shadow:none}
 
 
 <div class="n h" id="nav">
-  <button id="nd" onclick="go('d')">📋 明细</button>
-  <button id="nr" onclick="go('r')">🏆 排名</button>
-  <button id="ns" onclick="go('s')">✍️ 填报</button>
-  <button id="np" onclick="go('p')">💰 奖惩</button>
-  <button id="na" onclick="go('a')">⚙️ 管理员</button>
+  <button id="nd" onclick="go('d')">📋<span>明细</span></button>
+  <button id="nr" onclick="go('r')">🏆<span>排名</span></button>
+  <button id="ns" onclick="go('s')">✍️<span>填报</span></button>
+  <button id="np" onclick="go('p')">💰<span>奖惩</span></button>
+  <button id="na" onclick="go('a')">⚙️<span>管理员</span></button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
