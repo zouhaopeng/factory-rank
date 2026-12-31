@@ -331,7 +331,7 @@ function go(v){
   if(v==='r'){syncV();if(tk||staff)rk()}
   if(v==='p'){lp()}
   if(v==='a'){ui()}
-  if(v==='s'){if($('sdate')&&!$('sdate').value)$('sdate').value=td()}
+  if(v==='s'){if($('sdate')&&!$('sdate').value)$('sdate').value=td();fillWorker()}
 }
 function loginTab(t){
   $('tabStaff').classList.toggle('on',t==='staff');$('tabAdmin').classList.toggle('on',t==='admin');
@@ -350,6 +350,7 @@ function ui(){
 }
 function logoutAll(){
   tk='';staff='';localStorage.removeItem('atk');localStorage.removeItem('sname');
+  ['sw','sp','sm','smo','sq'].forEach(function(i){if($(i))$(i).value=''});
   resetA();resetRp();ui();syncV();loginTab('staff');
 }
 function showM(sub){
@@ -357,6 +358,7 @@ function showM(sub){
   if(sub==='pin')loadPins();
   if(sub==='home')loadPub();
 }
+function fillWorker(){if(staff&&$('sw'))$('sw').value=staff}
 function syncV(){
   if($('who'))$('who').textContent=tk?'管理员(看全员)':('当前员工：'+staff);
   if($('rbtnAll'))$('rbtnAll').classList.toggle('h',!tk);
@@ -371,7 +373,7 @@ async function vf(){
     if(!rows||!rows.length)await api('/rest/v1/staff_pins','POST',JSON.stringify({name:n,pin:p}),null);
     else if(String(rows[0].pin)!==String(p)){msg.style.color='#d93025';msg.textContent='手机尾号不正确，如忘记联系管理员重置';return}
     staff=n;localStorage.setItem('sname',n);msg.style.color='#0f9d58';msg.textContent='登录成功';
-    ui();syncV();go('d');
+    ui();syncV();fillWorker();go('d');
   }catch(e){msg.style.color='#d93025';msg.textContent='失败：'+e.message}
 }
 function sw(){logoutAll()}
@@ -555,7 +557,7 @@ async function ss(){
     if(hit.length){var sum=0;hit.forEach(function(r){sum+=Number(r.quantity||0)});m.style.color='#d93025';m.textContent='不能重复填：'+wd+' 【'+gn(w,p)+'】'+(mc?' '+fmtM(mc):'')+' '+mo+' 已录入'+sum+'台，如需修改请联系管理员';busyS=false;$('ssbtn').disabled=false;return}
     m.style.color='#888';m.textContent='提交中...';
     await api('/rest/v1/production','POST',JSON.stringify({work_date:wd,worker:w,partner:p,machine:mc,product_model:mo,quantity:q}),null);
-    m.style.color='#0f9d58';m.textContent='提交成功！已记入 '+wd;['sw','sp','sm','smo','sq'].forEach(function(i){$(i).value=''});
+    m.style.color='#0f9d58';m.textContent='提交成功！已记入 '+wd;['sp','sm','smo','sq'].forEach(function(i){$(i).value=''});fillWorker();
   }catch(e){m.style.color='#d93025';m.textContent='提交失败:'+e.message}
   busyS=false;$('ssbtn').disabled=false;
 }
@@ -738,6 +740,7 @@ try{
   if($('exe'))$('exe').value=pe.e;
   if($('df'))$('df').value=td();
   if($('sdate'))$('sdate').value=td();
+  ['sp','sm','smo','sq'].forEach(function(i){if($(i))$(i).value=''});fillWorker();
   if($('fd'))$('fd').value=td();
   if($('rdate'))$('rdate').value=td();
   $('dmode').value='2';
