@@ -331,7 +331,7 @@ function go(v){
   if(v==='r'){syncV();if(tk||staff)rk()}
   if(v==='p'){lp()}
   if(v==='a'){ui()}
-  if(v==='s'){if($('sdate')&&!$('sdate').value)$('sdate').value=td();if($('sp')&&!$('sp').value)$('sp').value=localStorage.getItem('lastPartner')||''}
+  if(v==='s'){if($('sdate')&&!$('sdate').value)$('sdate').value=td()}
 }
 function loginTab(t){
   $('tabStaff').classList.toggle('on',t==='staff');$('tabAdmin').classList.toggle('on',t==='admin');
@@ -555,7 +555,7 @@ async function ss(){
     if(hit.length){var sum=0;hit.forEach(function(r){sum+=Number(r.quantity||0)});m.style.color='#d93025';m.textContent='不能重复填：'+wd+' 【'+gn(w,p)+'】'+(mc?' '+fmtM(mc):'')+' '+mo+' 已录入'+sum+'台，如需修改请联系管理员';busyS=false;$('ssbtn').disabled=false;return}
     m.style.color='#888';m.textContent='提交中...';
     await api('/rest/v1/production','POST',JSON.stringify({work_date:wd,worker:w,partner:p,machine:mc,product_model:mo,quantity:q}),null);
-    localStorage.setItem('lastPartner',p||'');m.style.color='#0f9d58';m.textContent='提交成功！已记入 '+wd;['sw','sm','smo','sq'].forEach(function(i){$(i).value=''});
+    m.style.color='#0f9d58';m.textContent='提交成功！已记入 '+wd;['sw','sp','sm','smo','sq'].forEach(function(i){$(i).value=''});
   }catch(e){m.style.color='#d93025';m.textContent='提交失败:'+e.message}
   busyS=false;$('ssbtn').disabled=false;
 }
