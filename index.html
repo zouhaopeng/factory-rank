@@ -89,6 +89,7 @@ button.s{box-shadow:none}
 .n .on{background:#0f9d58;color:#fff;box-shadow:0 4px 12px rgba(15,157,88,.4)}
 @media(max-width:360px){.n button{font-size:13px}}
 .today{margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700}.today.ok{background:#e6f4ea;color:#137333}.today.no{background:#fce8e6;color:#a50e0e}#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#137333}#loading.h{display:none}
+#fwCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
 </style>
 </head>
 <body>
@@ -446,6 +447,31 @@ function renR(){
   if($('rt')){$('rt').style.display=rCache.length?'none':'block';$('rt').textContent=rLock?'本人本周期暂无产量':'暂无数据'}
 }
 
+
+var fwTimer=null;
+function playFireworks(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var old=document.getElementById('fwCanvas');if(old)old.remove();
+  if(fwTimer)clearInterval(fwTimer);
+  var c=document.createElement('canvas');c.id='fwCanvas';document.body.appendChild(c);
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;
+  var x=c.getContext('2d');x.scale(dpr,dpr);
+  var cols=['#ffd700','#ff4d6d','#22c55e','#38bdf8','#f97316','#e879f9','#fff'],ps=[],start=Date.now(),last=0;
+  function burst(){
+    var cx=innerWidth*(0.15+Math.random()*0.7),cy=innerHeight*(0.15+Math.random()*0.4),col=cols[Math.floor(Math.random()*cols.length)];
+    for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,v=1.6+Math.random()*3.6;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:Math.random()<0.25?'#fff':col,r:1.6+Math.random()*2});}
+  }
+  burst();setTimeout(burst,450);setTimeout(burst,950);setTimeout(burst,1500);setTimeout(burst,2050);
+  fwTimer=setInterval(function(){
+    var t=Date.now()-start;
+    x.clearRect(0,0,innerWidth,innerHeight);
+    ps=ps.filter(function(q){return q.life>0});
+    ps.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=0.045;q.vx*=0.99;q.life-=0.016;x.globalAlpha=Math.max(q.life,0);x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();});
+    x.globalAlpha=1;
+    if(t>3600){clearInterval(fwTimer);fwTimer=null;c.remove();}
+  },16);
+}
 function renBoard(pub,cache){
   var b=$('board');if(!b)return;
   if(rMode===0){b.innerHTML='';return}
@@ -459,6 +485,7 @@ function renBoard(pub,cache){
   var sparks='';
   if(pub)for(var i=0;i<14;i++)sparks+='<span class="spark" style="left:'+(4+i*7)+'%;bottom:8px;animation-delay:'+(i%7*0.18)+'s"></span>';
   b.innerHTML='<div class="board '+(pub?'done':'wait')+'">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+(pub?'🎉 恭喜前三名 🎉':'排名待公布')+'</div><div class="podium">'+pod(top[1],2,'')+pod(top[0],1,'first')+pod(top[2],3,'')+'</div><div class="bs">每月25号凌晨自动公布</div></div>';
+  if(pub&&rMode===2)playFireworks();
 }
 async function rk(){
   if(!tk&&!staff)return;
