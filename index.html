@@ -29,9 +29,6 @@ button:disabled{opacity:.5}
 .gi:last-child{border-bottom:0}
 .info{color:#555;flex:1}
 .qt{font-weight:600;white-space:nowrap}
-.n{position:fixed;left:0;right:0;bottom:0;height:62px;background:#fff;border-top:1px solid #ddd;display:flex;z-index:9}
-.n button{flex:1;min-width:0;background:none;color:#666;border-radius:0;font-size:15px;font-weight:700;border:0;padding:0;white-space:nowrap;overflow:hidden}
-.n .on{color:#0f9d58;font-weight:700}
 .sum{color:#888;font-size:13px;margin:6px 0}
 .sum b{color:#0f9d58}
 .warn{color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 8px;font-size:13px;margin:6px 0;line-height:1.5}
@@ -70,8 +67,6 @@ button:disabled{opacity:.5}
 .loginCard input{width:100%;margin-bottom:10px;padding:11px}
 .loginCard .big{width:100%;padding:12px;font-size:18px}
 h3{font-size:20px;font-weight:800;margin:0 0 6px}
-@media(max-width:360px){.n button{font-size:13px}}
-
 /* 美化：绿色渐变标题卡/身份胶囊/白卡片/产量大字/底部导航胶囊 */
 body{background:linear-gradient(180deg,#e8f6ee,#f4f6f8 180px);padding-bottom:86px}
 .c{border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 4px 16px rgba(20,83,45,.10)}
@@ -88,8 +83,9 @@ button.s{box-shadow:none}
 .sum b{font-size:18px;font-weight:800}
 .gh{padding:11px 2px}
 .gbtn{border-radius:14px;box-shadow:0 3px 10px rgba(20,83,45,.08);background:#f4fbf7}
-.n{display:flex!important;width:100%!important;max-width:100vw;overflow:hidden;height:74px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;background:rgba(255,255,255,.97);border-top:0;box-shadow:0 -4px 18px rgba(20,83,45,.14)}
-.n button{flex:1 1 20%!important;max-width:25%!important;min-width:0!important;width:auto!important;border-radius:999px;line-height:1.15;padding:4px 0!important;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.n{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;height:74px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;background:rgba(255,255,255,.97);box-shadow:0 -4px 18px rgba(20,83,45,.14)}
+.n.nav4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.n button{width:100%;min-width:0;background:none;color:#666;border:0;border-radius:999px;font-size:15px;font-weight:700;line-height:1.15;padding:4px 0;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:none}
 .n .on{background:#0f9d58;color:#fff;box-shadow:0 4px 12px rgba(15,157,88,.4)}
 @media(max-width:360px){.n button{font-size:13px}}
 .today{margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700}.today.ok{background:#e6f4ea;color:#137333}.today.no{background:#fce8e6;color:#a50e0e}#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#137333}#loading.h{display:none}
@@ -345,7 +341,7 @@ function ui(){
   if($('loginPage'))$('loginPage').classList.toggle('h',ok);
   if($('hdr'))$('hdr').classList.toggle('h',!ok);
   if($('nav'))$('nav').classList.toggle('h',!ok);
-  if($('na'))$('na').classList.toggle('h',!tk);
+  if($('na'))$('na').classList.toggle('h',!tk);if($('nav'))$('nav').classList.toggle('nav4',!tk);
   if($('logoutBtn'))$('logoutBtn').classList.toggle('h',!ok);
   if(!ok)['d','r','s','p','a'].forEach(function(x){if($('v'+x))$('v'+x).classList.add('h')});
   if($('st'))$('st').textContent=tk?'管理员已登录':(staff?'员工：'+staff:'未登录');
