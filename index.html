@@ -88,8 +88,8 @@ button.s{box-shadow:none}
 .sum b{font-size:18px;font-weight:800}
 .gh{padding:11px 2px}
 .gbtn{border-radius:14px;box-shadow:0 3px 10px rgba(20,83,45,.08);background:#f4fbf7}
-.n{height:74px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;background:rgba(255,255,255,.97);border-top:0;box-shadow:0 -4px 18px rgba(20,83,45,.14)}
-.n button{flex:1 1 0;min-width:0;width:0;border-radius:999px;line-height:1.15;padding:4px 0;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.n{display:flex!important;width:100%!important;max-width:100vw;overflow:hidden;height:74px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;background:rgba(255,255,255,.97);border-top:0;box-shadow:0 -4px 18px rgba(20,83,45,.14)}
+.n button{flex:1 1 20%!important;max-width:25%!important;min-width:0!important;width:auto!important;border-radius:999px;line-height:1.15;padding:4px 0!important;white-space:nowrap;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .n .on{background:#0f9d58;color:#fff;box-shadow:0 4px 12px rgba(15,157,88,.4)}
 @media(max-width:360px){.n button{font-size:13px}}
 .today{margin:8px 0;padding:10px 12px;border-radius:12px;font-weight:700}.today.ok{background:#e6f4ea;color:#137333}.today.no{background:#fce8e6;color:#a50e0e}#loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#137333}#loading.h{display:none}
