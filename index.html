@@ -489,14 +489,14 @@ function playFireworks(){
     var cx=innerWidth*(0.15+Math.random()*0.7),cy=innerHeight*(0.15+Math.random()*0.4),col=cols[Math.floor(Math.random()*cols.length)];
     for(var i=0;i<46;i++){var a=Math.random()*Math.PI*2,v=1.6+Math.random()*3.6;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:Math.random()<0.25?'#fff':col,r:1.6+Math.random()*2});}
   }
-  burst();setTimeout(burst,450);setTimeout(burst,950);setTimeout(burst,1500);setTimeout(burst,2050);
+  burst();setTimeout(burst,400);setTimeout(burst,850);setTimeout(burst,1300);setTimeout(burst,1750);
   fwTimer=setInterval(function(){
     var t=Date.now()-start;
     x.clearRect(0,0,innerWidth,innerHeight);
     ps=ps.filter(function(q){return q.life>0});
     ps.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=0.045;q.vx*=0.99;q.life-=0.016;x.globalAlpha=Math.max(q.life,0);x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();});
     x.globalAlpha=1;
-    if(t>3600){clearInterval(fwTimer);fwTimer=null;c.remove();}
+    if(t>2800){clearInterval(fwTimer);fwTimer=null;c.remove();}
   },16);
 }
 function renBoard(pub,cache){
@@ -518,7 +518,7 @@ function renBoard(pub,cache){
     var head=me.rank>0&&me.rank<=3?'🎉 恭喜您获得'+label+' 🎉':'排名已公布';
     var sub=me.rank>0?'您是'+label+' · 个人总产量 '+me.qty+'台':'您暂无产量，未上榜';
     b.innerHTML='<div class="board done">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+head+'</div><div class="podium" style="justify-content:center"><div class="pod first" style="flex:0 1 240px"><div class="medal">'+medal+'</div><div class="nm">'+es(me.name)+'</div><div class="qt2">'+label+' · '+me.qty+'台</div></div></div><div class="bs">'+sub+'<br>您只能看到自己的名次和产量</div></div>';
-    if(rMode===2)playFireworks();
+    if(me.rank>0&&me.rank<=3&&(rMode===2||rMode===3))playFireworks();
     return;
   }
   b.innerHTML='<div class="board '+(pub?'done':'wait')+'">'+sparks+'<div class="bt">✦ 产 量 公 布 ✦</div><div class="bh">'+(pub?'🎉 恭喜前三名 🎉':'排名待公布')+'</div><div class="podium">'+pod(top[1],2,'')+pod(top[0],1,'first')+pod(top[2],3,'')+'</div><div class="bs">每月25号凌晨自动公布</div></div>';
