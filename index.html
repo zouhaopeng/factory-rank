@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>合装产量明细</title>
+<link rel="preconnect" href="https://kqykbveelsynhtrasrsf.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:8px 8px 72px;font:600 16px -apple-system,sans-serif;background:#f4f6f8;color:#222}
@@ -240,7 +242,6 @@ button.s{box-shadow:none}
   <button id="np" onclick="go('p')">💰<span>奖惩</span></button>
   <button id="na" onclick="go('a')">⚙️<span>管理员</span></button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
 var U='https://kqykbveelsynhtrasrsf.supabase.co',K='sb_publishable_xBAB4q9Tze7ufRRXKDVG_A_dsoXx2v4',AD='1442545614@qq.com';
 var tk=localStorage.getItem('atk')||'',staff=localStorage.getItem('sname')||'';
@@ -281,8 +282,11 @@ function fmtM(m){m=String(m||'').trim();if(!m)return '-';var n=m.match(/\d+/);re
 function numM(m){m=String(m||'').trim();var n=m.match(/\d+/);return n?n[0]:''}
 function gn(w,p){w=String(w||'').trim();p=String(p||'').trim();return p?[w,p].filter(Boolean).sort().join(' / '):(w||'-')}
 function inS(r,n){return !!n&&(String(r.worker||'').trim()===n||String(r.partner||'').trim()===n)}
-function setLoading(on){var e=$('loading');if(e)e.classList.toggle('h',!on)}
-async function api(p,m,b,a){
+var loadTimer=null;function setLoading(on){var e=$('loading');if(!e)return;if(on){clearTimeout(loadTimer);loadTimer=setTimeout(function(){e.classList.remove('h')},300)}else{clearTimeout(loadTimer);e.classList.add('h')}}
+var memC={},inflight={};
+function cKey(p,a){return (a?'A':'S')+p}
+function clearCache(){memC={};try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('frc_')===0)localStorage.removeItem(k)})}catch(e){}}
+async function apiRaw(p,m,b,a){
   var h={'apikey':K,'Content-Type':'application/json'};if(a)h.Authorization='Bearer '+a;
   var r=await fetch(U+p,{method:m||'GET',headers:h,body:b});var t=await r.text(),d=null;
   try{d=t?JSON.parse(t):null}catch(e){d=t}
@@ -292,6 +296,25 @@ async function api(p,m,b,a){
     throw new Error(msg);
   }
   return d;
+}
+function api(p,m,b,a){
+  m=m||'GET';
+  if(m!=='GET')return apiRaw(p,m,b,a).then(function(d){clearCache();return d});
+  var k=cKey(p,a);
+  if(inflight[k])return inflight[k];
+  inflight[k]=apiRaw(p,m,b,a).then(function(d){delete inflight[k];return d},function(e){delete inflight[k];throw e});
+  return inflight[k];
+}
+/* 先显示缓存、后台刷新：有缓存立即返回，15秒后才后台更新，数据变了回调重渲染 */
+async function getData(p,a,rerender){
+  var k=cKey(p,a),now=Date.now(),hit=memC[k];
+  if(!hit){try{var lc=JSON.parse(localStorage.getItem('frc_'+k)||'null');if(lc&&lc.d){hit=lc;memC[k]=lc}}catch(e){}}
+  function store(d){var v={t:Date.now(),d:d};memC[k]=v;try{localStorage.setItem('frc_'+k,JSON.stringify(v))}catch(e){}return d}
+  if(hit){
+    if(now-hit.t>15000){api(p,'GET',null,a).then(function(d){var old=JSON.stringify(hit.d);store(d);if(rerender&&JSON.stringify(d)!==old)rerender()}).catch(function(){})}
+    return hit.d;
+  }
+  return store(await api(p,'GET',null,a));
 }
 async function findDup(wd,w,p,mc,mo,sid){
   var ex=(await api('/rest/v1/production?select=id,worker,partner,machine,product_model,quantity&work_date=eq.'+encodeURIComponent(wd),'GET',null,null))||[];
@@ -317,7 +340,7 @@ function mkG(rows,isPerson){
 async function loadPub(){
   curPk=getP(0).pk;
   try{
-    var r=await api('/rest/v1/period_pub?select=is_pub&pkey=eq.'+encodeURIComponent(curPk),'GET',null,null);
+    var r=await getData('/rest/v1/period_pub?select=is_pub&pkey=eq.'+encodeURIComponent(curPk),null,function(){loadPub()});
     curPub=!!(r&&r.length&&r[0].is_pub);
   }catch(e){curPub=false}
   var auto=td()>=getP(0).e;
@@ -370,7 +393,7 @@ function ui(){
   if(tk){showM('home');loadPub()}
 }
 function logoutAll(){
-  tk='';staff='';localStorage.removeItem('atk');localStorage.removeItem('sname');
+  tk='';staff='';localStorage.removeItem('atk');localStorage.removeItem('sname');clearCache();
   ['sw','sp','sm','smo','sq'].forEach(function(i){if($(i))$(i).value=''});
   resetA();resetRp();ui();syncV();applyLoginPrefs();
 }
@@ -427,20 +450,20 @@ async function ld(){
   if(!tk&&!staff)return;
   setLoading(true);
   try{
-    var p='/rest/v1/production?select=*&order=quantity.desc',tip='',p0=getP(0),pp=getP(-1);
+    var p='/rest/v1/production?select=id,work_date,worker,partner,machine,product_model,quantity&order=quantity.desc',tip='',p0=getP(0),pp=getP(-1),m0=dMode;
     if(dMode===1){p+='&work_date=eq.'+td();tip=td()}
     else if(dMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
     else if(dMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
     else if(dMode===4){var s=$('ds').value,e=$('de').value;if(s&&e){p+='&work_date=gte.'+s+'&work_date=lte.'+e;tip=s+'～'+e}else if(s){p+='&work_date=gte.'+s;tip='从 '+s}else if(e){p+='&work_date=lte.'+e;tip='截至 '+e}else tip='全部日期'}
     else tip='全部日期';
-    var data=(await api(p,'GET',null,tk||null))||[],kw=$('kw').value.trim().toLowerCase();
+    var both=await Promise.all([getData(p,tk||null,function(){if(dMode===m0&&!$('vd').classList.contains('h'))ld()}),getData('/rest/v1/production?select=id,work_date,worker,partner,machine,product_model,quantity&work_date=eq.'+td(),tk||null,function(){if(dMode===m0&&!$('vd').classList.contains('h'))ld()})]);var data=both[0]||[],kw=$('kw').value.trim().toLowerCase();
     var rows=data.filter(function(r){
       if(kw&&![r.worker,r.partner,fmtM(r.machine),r.product_model].some(function(x){return(x||'').toLowerCase().indexOf(kw)>=0}))return false;
       if(!tk&&!inS(r,staff))return false;
       return true;
     });
     drows=rows;dTip=tip;dSelf=!tk;gD=mkG(rows,dSelf?false:dP);renD();
-    var trows=(await api('/rest/v1/production?select=*&work_date=eq.'+td(),'GET',null,tk||null))||[];
+    var trows=both[1]||[];
     var tb2=$('todayBox');
     if(tb2){tb2.classList.remove('h');
       if(tk){var tq=0;trows.forEach(function(r){tq+=Number(r.quantity||0)});tb2.className='today ok';tb2.textContent='今日全厂：'+tq+'台 · '+trows.length+'条'}
@@ -528,11 +551,11 @@ async function rk(){
   if(!tk&&!staff)return;
   setLoading(true);
   try{
-    var p0=getP(0),pp=getP(-1),p='/rest/v1/production?select=*&order=quantity.desc',tip='';
+    var p0=getP(0),pp=getP(-1),p='/rest/v1/production?select=id,work_date,worker,partner,machine,product_model,quantity&order=quantity.desc',tip='',m0=rMode;
     if(rMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
     else if(rMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
     else tip='全部历史';
-    var a=(await api(p,'GET',null,tk||null))||[];
+    var a=(await getData(p,tk||null,function(){if(rMode===m0&&!$('vr').classList.contains('h'))rk()}))||[];
     var auto=td()>=p0.e;
     var pubOn=auto||curPub;
     if(!pubOn&&rMode===2)pubOn=await loadPub();
@@ -560,12 +583,12 @@ async function lp(){
   if(!tk&&!staff)return;
   setLoading(true);
   try{
-    var p0=getP(0),pp=getP(-1),p='/rest/v1/rp_records?select=*&order=work_date.desc,id.desc',tip='';
+    var p0=getP(0),pp=getP(-1),p='/rest/v1/rp_records?select=id,work_date,worker,partner,machine,rp_type,amount,reason&order=work_date.desc,id.desc',tip='',m0=pMode;
     if(pMode===1){p+='&work_date=eq.'+td();tip=td()}
     else if(pMode===2){p+='&work_date=gte.'+p0.s+'&work_date=lte.'+p0.e;tip='本周期 '+p0.s+'～'+p0.e}
     else if(pMode===3){p+='&work_date=gte.'+pp.s+'&work_date=lte.'+pp.e;tip='上周期 '+pp.s+'～'+pp.e}
     else tip='全部日期';
-    var rows=(await api(p,'GET',null,tk||null))||[];
+    var rows=(await getData(p,tk||null,function(){if(pMode===m0&&!$('vp').classList.contains('h'))lp()}))||[];
     var kw=($('pkw')?$('pkw').value.trim().toLowerCase():'');
     if(kw)rows=rows.filter(function(r){return(r.worker||'').toLowerCase().indexOf(kw)>=0||(r.reason||'').toLowerCase().indexOf(kw)>=0});
     rpCache=rows;var rew=0,fine=0;
@@ -660,7 +683,7 @@ async function fetchEx(){
   return {prod:prod,rps:rps};
 }
 async function adminExport(){
-  if(typeof ExcelJS==='undefined'){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}
+  if(typeof ExcelJS==='undefined'){try{await new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}catch(e){alert('导出组件没加载成功，请换个网络或用浏览器打开后再导出');return}}
   try{
     if(!tk){alert('请先管理员登录');return}
     var pe=getP(0),s=$('exs').value||pe.s,e=$('exe').value||pe.e;
